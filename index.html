@@ -1280,5 +1280,133 @@
 
     window.addEventListener('DOMContentLoaded', render);
   </script>
+<!-- مكتبة Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function() {
+  const SUPABASE_URL = 'https://wuxsrnbvzizmcpvbwcoc.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_vF5Jhx5SSC1N9yseVxmG0A_RjA6t88S';
+  
+  // كود المحل الثابت لدراي كلين النصار (يقدر تغييره لو ضفت محلات ثانية)
+  const SHOP_CODE = 'al-nassar-sahab'; 
+
+  if (!window.supabase) {
+    console.error('Supabase library failed to load');
+    return;
+  }
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let isSyncing = false;
+  let saveTimeout = null;
+
+  // 1. دالة قراءة كل بيانات التطبيق الحالية من الذاكرة المحلية
+  function getLocalState() {
+    const state = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith('sb-')) {
+        state[k] = localStorage.getItem(k);
+      }
+    }
+    return state;
+  }
+
+  // 2. دالة رفع البيانات إلى Supabase
+  async function pushToCloud() {
+    if (isSyncing) return;
+    try {
+      const payload = getLocalState();
+      const { error } = await db
+        .from('shop_state')
+        .upsert({
+          shop_code: SHOP_CODE,
+          payload: payload,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'shop_code' });
+
+      if (error) console.warn('Sync upload error:', error.message);
+      else console.log('✅ تم حفظ البيانات على السحابة');
+    } catch (e) {
+      console.warn('Cloud push failed:', e);
+    }
+  }
+
+  // 3. دالة جلب البيانات من السحابة وتطبيقها محلياً
+  async function pullFromCloud(showReloadPrompt = false) {
+    try {
+      const { data, error } = await db
+        .from('shop_state')
+        .select('payload')
+        .eq('shop_code', SHOP_CODE)
+        .maybeSingle();
+
+      if (error || !data || !data.payload) return;
+
+      isSyncing = true;
+      let changed = false;
+      const remote = data.payload;
+
+      Object.keys(remote).forEach(k => {
+        if (localStorage.getItem(k) !== remote[k]) {
+          localStorage.setItem(k, remote[k]);
+          changed = true;
+        }
+      });
+
+      isSyncing = false;
+
+      if (changed) {
+        console.log('🔄 تم تحديث البيانات من السحابة');
+        if (showReloadPrompt) {
+          location.reload();
+        }
+      }
+    } catch (e) {
+      isSyncing = false;
+      console.warn('Cloud pull failed:', e);
+    }
+  }
+
+  // 4. مراقبة أي حفظ يحدث في التطبيق ورفعه للسحابة تلقائياً
+  const originalSetItem = localStorage.setItem;
+  localStorage.setItem = function(key, value) {
+    originalSetItem.apply(this, arguments);
+    if (!isSyncing && key && !key.startsWith('sb-')) {
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(pushToCloud, 800); // ينتظر أقل من ثانية ثم يرفع
+    }
+  };
+
+  // 5. الاستماع للتغييرات اللحظية (Realtime) من تلفون الموظف أو الوالد
+  db.channel('shop_state_sync')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'shop_state', filter: `shop_code=eq.${SHOP_CODE}` },
+      (payload) => {
+        if (payload.new && payload.new.payload) {
+          isSyncing = true;
+          let changed = false;
+          const remote = payload.new.payload;
+          Object.keys(remote).forEach(k => {
+            if (localStorage.getItem(k) !== remote[k]) {
+              originalSetItem.call(localStorage, k, remote[k]);
+              changed = true;
+            }
+          });
+          isSyncing = false;
+          if (changed) {
+            // تحديث الصفحة بهدوء ليظهر الطلب الجديد فوراً للوالد
+            location.reload();
+          }
+        }
+      }
+    )
+    .subscribe();
+
+  // سحب آخر نسخة فور فتح التطبيق
+  pullFromCloud(false);
+})();
+</script>
 </body>
 </html>
