@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مَحَلّي برو | Mahalli Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- Main App Root -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <script>
+    /* =========================================================================
+     * 1. الثوابت والدول العربية الـ 22 والترجمة
+     * ========================================================================= */
+    const STORAGE_KEY = 'mahalli_pro_v3_clean';
+
+    const ARAB_COUNTRIES = [
+      { code: 'JO', nameAr: 'الأردن', nameEn: 'Jordan', dial: '+962', currency: 'د.أ' },
+      { code: 'SA', nameAr: 'السعودية', nameEn: 'Saudi Arabia', dial: '+966', currency: 'ر.س' },
+      { code: 'AE', nameAr: 'الإمارات', nameEn: 'UAE', dial: '+971', currency: 'د.إ' },
+      { code: 'EG', nameAr: 'مصر', nameEn: 'Egypt', dial: '+20', currency: 'ج.م' },
+      { code: 'KW', nameAr: 'الكويت', nameEn: 'Kuwait', dial: '+965', currency: 'د.ك' },
+      { code: 'QA', nameAr: 'قطر', nameEn: 'Qatar', dial: '+974', currency: 'ر.ق' },
+      { code: 'BH', nameAr: 'البحرين', nameEn: 'Bahrain', dial: '+973', currency: 'د.ب' },
+      { code: 'OM', nameAr: 'عُمان', nameEn: 'Oman', dial: '+968', currency: 'ر.ع' },
+      { code: 'IQ', nameAr: 'العراق', nameEn: 'Iraq', dial: '+964', currency: 'د.ع' },
+      { code: 'LB', nameAr: 'لبنان', nameEn: 'Lebanon', dial: '+961', currency: 'ل.ل' },
+      { code: 'PS', nameAr: 'فلسطين', nameEn: 'Palestine', dial: '+970', currency: '₪' },
+      { code: 'SY', nameAr: 'سوريا', nameEn: 'Syria', dial: '+963', currency: 'ل.س' },
+      { code: 'YE', nameAr: 'اليمن', nameEn: 'Yemen', dial: '+967', currency: 'ر.ي' },
+      { code: 'MA', nameAr: 'المغرب', nameEn: 'Morocco', dial: '+212', currency: 'د.م' },
+      { code: 'DZ', nameAr: 'الجزائر', nameEn: 'Algeria', dial: '+213', currency: 'د.ج' },
+      { code: 'TN', nameAr: 'تونس', nameEn: 'Tunisia', dial: '+216', currency: 'د.ت' },
+      { code: 'LY', nameAr: 'ليبيا', nameEn: 'Libya', dial: '+218', currency: 'د.ل' },
+      { code: 'SD', nameAr: 'السودان', nameEn: 'Sudan', dial: '+249', currency: 'ج.س' },
+      { code: 'MR', nameAr: 'موريتانيا', nameEn: 'Mauritania', dial: '+222', currency: 'أ.م' },
+      { code: 'SO', nameAr: 'الصومال', nameEn: 'Somalia', dial: '+252', currency: 'ش.ص' },
+      { code: 'DJ', nameAr: 'جيبوتي', nameEn: 'Djibouti', dial: '+253', currency: 'ف.ج' },
+      { code: 'KM', nameAr: 'جزر القمر', nameEn: 'Comoros', dial: '+269', currency: 'ف.ق' }
+    ];
+
+    const DEFAULT_WA_TEMPLATES = {
+      ar: {
+        receive: `مرحباً {name}،\nتم استلام طلبك بنجاح لدى *{shop}*\nرقم الطلب: #{id}\n\nالتفاصيل:\n{items}\n\nالصافي المطلوب: *{total} {currency}*\nملاحظات: {notes}\nشكراً لثقتكم بنا!`,
+        ready: `مرحباً {name}،\nيسعدنا إبلاغكم أن طلبكم رقم *#{id}* لدى *{shop}* أصبح *جاهزاً للتسليم* ✅\nالصافي المطلوب: *{total} {currency}*\nملاحظات: {notes}`,
+        deliver: `مرحباً {name}،\nتم تسليم طلبكم رقم *#{id}* من *{shop}* بنجاح.\nالصافي: *{total} {currency}*\nالحالة: {status}\nشكراً لتعاملكم معنا ونسعد بخدمتكم دائماً! 🌟`
+      },
+      en: {
+        receive: `Hello {name},\nYour order has been received at *{shop}*\nOrder #: #{id}\n\nDetails:\n{items}\n\nNet Total: *{total} {currency}*\nNotes: {notes}\nThank you!`,
+        ready: `Hello {name},\nYour order *#{id}* at *{shop}* is now *Ready for pickup/delivery* ✅\nNet Total: *{total} {currency}*\nNotes: {notes}`,
+        deliver: `Hello {name},\nYour order *#{id}* from *{shop}* has been delivered.\nNet Total: *{total} {currency}*\nStatus: {status}\nThank you for choosing us! 🌟`
+      }
+    };
+
+    const QUICK_NOTE_TAGS = [
+      { key: 'urgent', ar: 'مستعجل', en: 'Urgent' },
+      { key: 'stain', ar: 'بقعة صعبة', en: 'Hard Stain' },
+      { key: 'delivery', ar: 'توصيل للمنزل', en: 'Home Delivery' },
+      { key: 'call', ar: 'اتصال قبل التسليم', en: 'Call Before Delivery' },
+      { key: 'wrap', ar: 'تغليف خاص', en: 'Special Wrap' }
+    ];
+
+    const FURN_ITEMS = [
+      { key: 'sofa_seat', ar: 'كنب (للمقعد)', en: 'Sofa (per seat)' },
+      { key: 'curtain', ar: 'برادي / ستائر (للمتر)', en: 'Curtains (per m)' },
+      { key: 'mattress', ar: 'فرشة سرير', en: 'Mattress' },
+      { key: 'blanket_small', ar: 'حرام صغير (بالقطعة)', en: 'Small Blanket (pc)' },
+      { key: 'blanket_med', ar: 'حرام وسط (بالقطعة)', en: 'Medium Blanket (pc)' },
+      { key: 'blanket_large', ar: 'حرام كبير (بالقطعة)', en: 'Large Blanket (pc)' },
+      { key: 'quilt_single', ar: 'لحاف مفرد (بالقطعة)', en: 'Single Quilt (pc)' },
+      { key: 'quilt_double', ar: 'لحاف مزدوج (بالقطعة)', en: 'Double Quilt (pc)' }
+    ];
+
+    const DRY_ITEMS = [
+      { key: 'suit', ar: 'بدلة', en: 'Suit' },
+      { key: 'shirt', ar: 'قميص', en: 'Shirt' },
+      { key: 'pants', ar: 'بنطال', en: 'Pants' },
+      { key: 'dress', ar: 'فستان', en: 'Dress' },
+      { key: 'coat', ar: 'معطف / جاكيت', en: 'Coat / Jacket' },
+      { key: 'abaya', ar: 'عباية', en: 'Abaya' },
+      { key: 'thobe', ar: 'ثوب', en: 'Thobe' }
+    ];
+
+    const VEH_TYPES = ['small', 'suv', 'van', 'bus', 'truck'];
+
+    const I18N = {
+      ar: {
+        appName: 'مَحَلّي برو',
+        tagline: 'منصة SaaS متكاملة لإدارة محلات غسيل السجاد والمفروشات والدراي كلين والمركبات',
+        loginTab: 'تسجيل الدخول',
+        registerTab: 'تسجيل محل جديد',
+        storeCode: 'كود المحل',
+        storeName: 'اسم المحل',
+        ownerName: 'اسم صاحب المحل',
+        ownerWhatsapp: 'رقم واتساب صاحب المحل',
+        pinCode: 'رمز الدخول (PIN)',
+        pinHint: '4 إلى 10 أرقام',
+        loginBtn: 'دخول للمحل',
+        registerBtn: 'إنشاء وتفعيل المحل',
+        demoOwner: 'تجربة: صاحب المحل (1001 / 1234)',
+        demoStaff: 'تجربة: الموظف/السائق (1001 / 0000)',
+        country: 'الدولة',
+        dialCode: 'رمز الدولة',
+        currency: 'العملة',
+        cliqAlias: 'الاسم المستعار لـ كليك (CliQ Alias)',
+        logout: 'خروج',
+        tabNewOrder: 'طلب جديد',
+        tabOrders: 'الطلبات والمتابعة',
+        tabFinance: 'المالية والصندوق',
+        tabSettings: 'الإعدادات والأسعار',
+        customerName: 'اسم العميل',
+        customerPhone: 'رقم الموبايل',
+        catCarpet: 'السجاد',
+        catFurn: 'المفروشات والحرامات',
+        catDry: 'دراي كلين الملابس',
+        catCar: 'السيارات والمركبات',
+        length: 'الطول (م)',
+        width: 'العرض (م)',
+        qty: 'العدد',
+        addToCart: 'إضافة للطلب',
+        orderItems: 'سلة الطلب',
+        noItemsYet: 'لم تتم إضافة أصناف بعد',
+        notes: 'ملاحظات الزبون',
+        subtotal: 'المجموع الفرعي',
+        discount: 'الخصم',
+        discountFixed: 'ثابت',
+        discountPercent: 'نسبة %',
+        netTotal: 'الصافي النهائي',
+        paymentMethod: 'طريقة الدفع',
+        payCash: 'كاش',
+        payCliq: 'كليك (CliQ)',
+        payCard: 'بطاقة بنكية',
+        payTransfer: 'تحويل بنكي',
+        paymentStatus: 'حالة الدفع',
+        paid: 'مدفوع',
+        unpaid: 'غير مدفوع',
+        partial: 'دفع جزئي',
+        paidAmount: 'المبلغ المدفوع',
+        remaining: 'المتبقي',
+        total: 'الإجمالي',
+        saveOrder: 'حفظ وإنشاء الطلب',
+        searchOrders: 'ابحث باسم العميل أو رقم الطلب أو الهاتف...',
+        allStatuses: 'كل الحالات',
+        allMethods: 'كل طرق الدفع',
+        statusNew: 'جديد',
+        statusProgress: 'قيد التنفيذ',
+        statusReady: 'جاهز',
+        statusDelivered: 'تم التسليم',
+        noOrders: 'لا توجد طلبات مطابقة',
+        periodDaily: 'يومي',
+        periodWeekly: 'أسبوعي',
+        periodMonthly: 'شهري',
+        periodYearly: 'سنوي',
+        ordersCount: 'عدد الطلبات',
+        revenue: 'إجمالي الإيرادات',
+        expenses: 'إجمالي المصروفات',
+        netCash: 'صافي الصندوق',
+        addExpense: 'إضافة مصروف جديد',
+        expenseDesc: 'وصف المصروف',
+        expenseAmount: 'المبلغ',
+        saveExpense: 'إضافة المصروف',
+        expensesList: 'سجل المصروفات (للفترة المختارة)',
+        noExpenses: 'لا توجد مصروفات مسجلة في هذه الفترة',
+        storeSettings: 'بيانات المحل والدولة',
+        saveSettings: 'حفظ التغييرات',
+        smartPricing: 'لائحة الأسعار الذكية',
+        addCustomService: '+ إضافة صنف/خدمة جديدة',
+        customServicesTitle: 'أصناف وخدمات مخصصة',
+        itemNameAr: 'اسم الصنف (عربي)',
+        itemNameEn: 'اسم الصنف (إنجليزي)',
+        waTemplateTitle: 'قوالب رسائل الواتساب (3 قوالب)',
+        waTplReceive: 'استلام الطلب',
+        waTplReady: 'جاهزية الطلب',
+        waTplDeliver: 'تسليم وشكر',
+        restoreDefault: 'استعادة الافتراضي',
+        staffManagement: 'الموظفون والصلاحيات',
+        ownerPinLabel: 'تغيير رمز صاحب المحل (4-10 أرقام)',
+        addStaff: 'إضافة موظف / مدير / سائق',
+        staffName: 'اسم الموظف',
+        staffPhone: 'رقم موبايل الموظف',
+        roleManager: 'مدير فرع / مدير موظفين',
+        roleReception: 'موظف استقبال',
+        roleDriver: 'سائق',
+        permFinance: 'رؤية المالية',
+        permPrices: 'تعديل الأسعار',
+        permDelete: 'حذف الطلبات',
+        permStaff: 'إدارة الموظفين',
+        statusActive: 'نشط',
+        statusSuspended: 'موقوف',
+        suspendBtn: 'إيقاف',
+        activateBtn: 'تفعيل',
+        deleteBtn: 'حذف',
+        copyStaffMsg: 'نسخ رسالة دخول الموظفين',
+        notifications: 'إشعارات المحل',
+        markAllRead: 'تحديد الكل كمقروء',
+        noNotifications: 'لا توجد إشعارات حتى الآن',
+        sendOwnerWa: 'تنبيه واتساب لصاحب المحل',
+        receivedOrder: 'استلام طلب جديد',
+        deliveredOrder: 'تسليم طلب',
+        byStaff: 'بواسطة',
+        superAdminTitle: 'لوحة تحكم صاحب التطبيق (Super Admin)',
+        superAdminSub: 'بيانات المشتركين ودخلك فقط — بدون أي اطلاع على مالية المحلات',
+        superAdminPin: 'رمز صاحب التطبيق',
+        enterSuperAdmin: 'دخول للوحة التحكم',
+        totalStores: 'المحلات المشتركة',
+        activeStores: 'محلات نشطة',
+        totalStaffCount: 'إجمالي الموظفين',
+        platformIncome: 'دخلك من الاشتراكات',
+        monthlyFee: 'الاشتراك الشهري ($)',
+        toggleStatus: 'تغيير الحالة',
+        changeSuperPin: 'تغيير رمز صاحب التطبيق',
+        backToLogin: 'العودة',
+        privateNote: 'خصوصية: مالية وصندوق وفواتير المحلات مخفية تماماً عن هذه اللوحة.',
+        close: 'إغلاق',
+        cancel: 'إلغاء',
+        serviceWashIron: 'غسيل + كوي',
+        serviceIronOnly: 'كوي فقط',
+        serviceDryClean: 'دراي كلين',
+        vehSmall: 'سيارة صغيرة',
+        vehSuv: 'جيب / SUV',
+        vehVan: 'فان / بيك أب',
+        vehBus: 'باص / ميني باص',
+        vehTruck: 'شاحنة / تريلا',
+        washNormal: 'عادي',
+        washVip: 'VIP',
+        washDry: 'دراي كلين'
+      },
+      en: {
+        appName: 'Mahalli Pro',
+        tagline: 'All-in-one SaaS for Carpet, Upholstery, Dry Clean & Vehicle Wash',
+        loginTab: 'Sign In',
+        registerTab: 'Register Store',
+        storeCode: 'Store Code',
+        storeName: 'Store Name',
+        ownerName: 'Owner Name',
+        ownerWhatsapp: 'Owner WhatsApp',
+        pinCode: 'PIN Code',
+        pinHint: '4 to 10 digits',
+        loginBtn: 'Enter Store',
+        registerBtn: 'Create Store',
+        demoOwner: 'Demo: Owner (1001 / 1234)',
+        demoStaff: 'Demo: Staff/Driver (1001 / 0000)',
+        country: 'Country',
+        dialCode: 'Dial Code',
+        currency: 'Currency',
+        cliqAlias: 'CliQ Alias',
+        logout: 'Logout',
+        tabNewOrder: 'New Order',
+        tabOrders: 'Orders',
+        tabFinance: 'Finance',
+        tabSettings: 'Settings & Prices',
+        customerName: 'Customer Name',
+        customerPhone: 'Mobile Number',
+        catCarpet: 'Carpets',
+        catFurn: 'Upholstery & Blankets',
+        catDry: 'Dry Clean',
+        catCar: 'Vehicles',
+        length: 'Length (m)',
+        width: 'Width (m)',
+        qty: 'Qty',
+        addToCart: 'Add',
+        orderItems: 'Order Cart',
+        noItemsYet: 'No items added yet',
+        notes: 'Customer Notes',
+        subtotal: 'Subtotal',
+        discount: 'Discount',
+        discountFixed: 'Fixed',
+        discountPercent: '%',
+        netTotal: 'Net Total',
+        paymentMethod: 'Payment Method',
+        payCash: 'Cash',
+        payCliq: 'CliQ',
+        payCard: 'Card',
+        payTransfer: 'Transfer',
+        paymentStatus: 'Payment Status',
+        paid: 'Paid',
+        unpaid: 'Unpaid',
+        partial: 'Partial',
+        paidAmount: 'Paid Amount',
+        remaining: 'Remaining',
+        total: 'Total',
+        saveOrder: 'Save Order',
+        searchOrders: 'Search customer, order #, or phone...',
+        allStatuses: 'All Statuses',
+        allMethods: 'All Methods',
+        statusNew: 'New',
+        statusProgress: 'In Progress',
+        statusReady: 'Ready',
+        statusDelivered: 'Delivered',
+        noOrders: 'No matching orders',
+        periodDaily: 'Daily',
+        periodWeekly: 'Weekly',
+        periodMonthly: 'Monthly',
+        periodYearly: 'Yearly',
+        ordersCount: 'Orders Count',
+        revenue: 'Total Revenue',
+        expenses: 'Total Expenses',
+        netCash: 'Net Cashbox',
+        addExpense: 'Add Expense',
+        expenseDesc: 'Description',
+        expenseAmount: 'Amount',
+        saveExpense: 'Add Expense',
+        expensesList: 'Expenses Log (Selected Period)',
+        noExpenses: 'No expenses in this period',
+        storeSettings: 'Store & Country Info',
+        saveSettings: 'Save Changes',
+        smartPricing: 'Smart Pricing List',
+        addCustomService: '+ Add Custom Service',
+        customServicesTitle: 'Custom Services',
+        itemNameAr: 'Item Name (AR)',
+        itemNameEn: 'Item Name (EN)',
+        waTemplateTitle: 'WhatsApp Templates (3)',
+        waTplReceive: 'Received',
+        waTplReady: 'Ready',
+        waTplDeliver: 'Delivered',
+        restoreDefault: 'Reset Default',
+        staffManagement: 'Staff & Roles',
+        ownerPinLabel: 'Change Owner PIN (4-10 digits)',
+        addStaff: 'Add Staff / Manager / Driver',
+        staffName: 'Staff Name',
+        staffPhone: 'Staff Phone',
+        roleManager: 'Branch / Staff Manager',
+        roleReception: 'Receptionist',
+        roleDriver: 'Driver',
+        permFinance: 'View Finance',
+        permPrices: 'Edit Prices',
+        permDelete: 'Delete Orders',
+        permStaff: 'Manage Staff',
+        statusActive: 'Active',
+        statusSuspended: 'Suspended',
+        suspendBtn: 'Suspend',
+        activateBtn: 'Activate',
+        deleteBtn: 'Delete',
+        copyStaffMsg: 'Copy Staff Invite',
+        notifications: 'Store Notifications',
+        markAllRead: 'Mark All Read',
+        noNotifications: 'No notifications yet',
+        sendOwnerWa: 'Alert owner on WhatsApp',
+        receivedOrder: 'New order received',
+        deliveredOrder: 'Order delivered',
+        byStaff: 'by',
+        superAdminTitle: 'Platform Owner (Super Admin)',
+        superAdminSub: 'Subscribers & platform income only — store finances hidden',
+        superAdminPin: 'Super Admin PIN',
+        enterSuperAdmin: 'Enter Dashboard',
+        totalStores: 'Subscribed Stores',
+        activeStores: 'Active Stores',
+        totalStaffCount: 'Total Staff',
+        platformIncome: 'Subscription Income',
+        monthlyFee: 'Monthly Fee ($)',
+        toggleStatus: 'Toggle Status',
+        changeSuperPin: 'Change Super Admin PIN',
+        backToLogin: 'Back',
+        privateNote: 'Privacy: Store cashbox & invoices are never shown here.',
+        close: 'Close',
+        cancel: 'Cancel',
+        serviceWashIron: 'Wash + Iron',
+        serviceIronOnly: 'Iron Only',
+        serviceDryClean: 'Dry Clean',
+        vehSmall: 'Small Car',
+        vehSuv: 'Jeep / SUV',
+        vehVan: 'Van / Pickup',
+        vehBus: 'Bus / Minibus',
+        vehTruck: 'Truck / Trailer',
+        washNormal: 'Normal',
+        washVip: 'VIP',
+        washDry: 'Dry Clean'
+      }
+    };
+
+    /* =========================================================================
+     * 2. الحالة الموحدة (Unified State)
+     * ========================================================================= */
+    function defaultPricing() {
+      return {
+        carpetPerM2: 1.5,
+        furn: {
+          sofa_seat: 4, curtain: 2.5, mattress: 15,
+          blanket_small: 3, blanket_med: 5, blanket_large: 7,
+          quilt_single: 5, quilt_double: 8
+        },
+        dry: { suit: 6, shirt: 2, pants: 2.5, dress: 8, coat: 6, abaya: 4, thobe: 3 },
+        dryServiceMult: { wash_iron: 1, iron_only: 0.6, dry_clean: 1.2 },
+        car: {
+          small: { normal: 4, vip: 7, dry: 25 },
+          suv:   { normal: 5, vip: 9, dry: 35 },
+          van:   { normal: 7, vip: 12, dry: 45 },
+          bus:   { normal: 15, vip: 25, dry: 70 },
+          truck: { normal: 25, vip: 40, dry: 100 }
+        },
+        customItems: []
+      };
+    }
+
+    function emptyDraft() {
+      return {
+        customerName: '', phone: '', notes: '',
+        discountType: 'fixed', discountValue: '',
+        paymentMethod: 'cash', paymentStatus: 'unpaid', paidAmount: '',
+        activeCat: 'carpet', items: []
+      };
+    }
+
+    function createInitialState() {
+      return {
+        lang: 'ar',
+        superAdminPin: '999999',
+        session: null,
+        activeTab: 'new-order',
+        financePeriod: 'daily',
+        activeWaTpl: 'receive',
+        authMode: 'login',
+        orderSearch: '',
+        orderFilterStatus: 'all',
+        orderFilterMethod: 'all',
+        draftOrder: emptyDraft(),
+        stores: {
+          '1001': {
+            code: '1001',
+            name: 'متجر تجريبي',
+            ownerName: 'صاحب المتجر',
+            ownerWhatsapp: '790000000',
+            cliqAlias: 'SHOP1001',
+            countryCode: 'JO',
+            dial: '+962',
+            currency: 'د.أ',
+            ownerPin: '1234',
+            status: 'active',
+            monthlyFee: 15,
+            createdAt: new Date().toISOString().split('T')[0],
+            waTemplates: JSON.parse(JSON.stringify(DEFAULT_WA_TEMPLATES)),
+            pricing: defaultPricing(),
+            staff: [
+              {
+                id: 'staff-1',
+                name: 'أحمد السائق',
+                phone: '791111111',
+                role: 'driver',
+                pin: '0000',
+                active: true,
+                perms: { finance: false, prices: false, deleteOrders: false, staff: false }
+              }
+            ],
+            orders: [],
+            expenses: [],
+            notifications: []
+          }
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const p = JSON.parse(raw);
+        if (!p || !p.stores) return createInitialState();
+        if (!p.draftOrder) p.draftOrder = emptyDraft();
+        if (!p.financePeriod) p.financePeriod = 'daily';
+        if (!p.activeWaTpl) p.activeWaTpl = 'receive';
+        return p;
+      } catch (e) { return createInitialState(); }
+    }
+
+    let state = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || k; }
+    function applyDir() { document.documentElement.lang = state.lang; document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr'; }
+    function getStore() { return state.session?.type === 'store' ? state.stores[state.session.storeCode] || null : null; }
+    function getUser() {
+      const s = getStore(); if (!s || !state.session) return null;
+      if (state.session.role === 'owner') return { id: 'owner', name: s.ownerName || (state.lang==='ar'?'صاحب المحل':'Owner'), role: 'owner', active: true, perms: { finance: true, prices: true, deleteOrders: true, staff: true } };
+      return s.staff.find(x => x.id === state.session.userId) || null;
+    }
+    function getCountry(code) { return ARAB_COUNTRIES.find(c => c.code === code) || ARAB_COUNTRIES[0]; }
+    function isValidPin(p) { return /^\d{4,10}$/.test(String(p || '').trim()); }
+    function toEnDigits(s) { return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function formatIntlPhone(raw, dial) {
+      let d = toEnDigits(raw).replace(/[^\d]/g, '');
+      const cd = toEnDigits(dial).replace(/[^\d]/g, '');
+      if (!d) return cd;
+      if (cd && d.startsWith(cd)) return d;
+      if (d.startsWith('00')) return d.slice(2);
+      if (d.startsWith('0')) d = d.slice(1);
+      return cd + d;
+    }
+
+    function getStatusLbl(st) { return { new: t('statusNew'), progress: t('statusProgress'), ready: t('statusReady'), delivered: t('statusDelivered') }[st] || st; }
+    function getPayMethodLbl(m) { return { cash: t('payCash'), cliq: t('payCliq'), card: t('payCard'), transfer: t('payTransfer') }[m] || m; }
+    function getPayStatusLbl(s) { return { paid: t('paid'), unpaid: t('unpaid'), partial: t('partial') }[s] || s; }
+    function getRoleLbl(r) { return { owner: state.lang==='ar'?'صاحب المحل':'Owner', manager: t('roleManager'), reception: t('roleReception'), driver: t('roleDriver') }[r] || r; }
+    function getVehLbl(v) { return { small: t('vehSmall'), suv: t('vehSuv'), van: t('vehVan'), bus: t('vehBus'), truck: t('vehTruck') }[v] || v; }
+    function getWashLbl(w) { return { normal: t('washNormal'), vip: t('washVip'), dry: t('washDry') }[w] || w; }
+
+    function calcTotals(items, discountType, discountValue) {
+      const subtotal = (items || []).reduce((s, i) => s + Number(i.price || 0), 0);
+      const val = Math.max(0, parseFloat(discountValue) || 0);
+      const discount = discountType === 'percent' ? (subtotal * Math.min(val, 100) / 100) : Math.min(val, subtotal);
+      return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+    }
+
+    function isInPeriod(dateStr, period) {
+      if (!dateStr) return false;
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return false;
+      const now = new Date();
+      if (period === 'daily') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      if (period === 'weekly') {
+        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+        return diffDays >= -1 && diffDays < 7;
+      }
+      if (period === 'monthly') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      if (period === 'yearly') return d.getFullYear() === now.getFullYear();
+      return true;
+    }
+
+    function getWaTpl(store, type) { return store.waTemplates?.[state.lang]?.[type || 'receive'] || DEFAULT_WA_TEMPLATES[state.lang][type || 'receive']; }
+    function formatWaMessage(store, order, tplType = 'receive', overrideTpl) {
+      const tpl = overrideTpl !== undefined ? overrideTpl : getWaTpl(store, tplType);
+      const itemsTxt = (order.items || []).map(it => `- ${it.label} (${Number(it.price).toFixed(2)} ${store.currency})`).join('\n');
+      return tpl
+        .replace(/\{shop\}/g, store.name || '')
+        .replace(/\{name\}/g, order.customerName || '')
+        .replace(/\{id\}/g, order.number || '')
+        .replace(/\{items\}/g, itemsTxt)
+        .replace(/\{total\}/g, Number(order.total || 0).toFixed(2))
+        .replace(/\{currency\}/g, store.currency || '')
+        .replace(/\{status\}/g, getStatusLbl(order.status))
+        .replace(/\{notes\}/g, order.notes || '-');
+    }
+    function buildOrderWaUrl(store, order, tplType = 'receive') {
+      return `https://wa.me/${formatIntlPhone(order.phone, store.dial)}?text=${encodeURIComponent(formatWaMessage(store, order, tplType))}`;
+    }
+    function buildOwnerAlertWaUrl(store, n) {
+      const msg = state.lang === 'ar'
+        ? `تنبيه من *${store.name}*\n${n.type==='receive'?'استلام طلب جديد':'تسليم طلب'} #${n.orderNumber}\nالعميل: ${n.customerName}\nبواسطة: ${n.staffName}\nالمبلغ: ${Number(n.amount).toFixed(2)} ${store.currency}\nالوقت: ${n.time}`
+        : `Alert from *${store.name}*\n${n.type==='receive'?'New order':'Delivered'} #${n.orderNumber}\nCustomer: ${n.customerName}\nBy: ${n.staffName}\nAmount: ${Number(n.amount).toFixed(2)} ${store.currency}\nTime: ${n.time}`;
+      return `https://wa.me/${formatIntlPhone(store.ownerWhatsapp, store.dial)}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function showToast(msg, isErr = false) {
+      const c = document.getElementById('toast-container'); if (!c) return;
+      const el = document.createElement('div');
+      el.className = `${isErr ? 'bg-rose-600' : 'bg-slate-900'} text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl text-center transition-all duration-300 pointer-events-auto`;
+      el.textContent = msg; c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+    function copyText(txt) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta); showToast(state.lang==='ar'?'تم النسخ':'Copied');
+      } catch (e) {}
+    }
+    function closeModal() { const r = document.getElementById('modal-root'); if (r) r.innerHTML = ''; }
+
+    /* =========================================================================
+     * 3. الرسم الرئيسي (Main Render)
+     * ========================================================================= */
+    function render() {
+      applyDir();
+      const app = document.getElementById('app'); if (!app) return;
+      if (!state.session) app.innerHTML = renderAuth();
+      else if (state.session.type === 'superadmin') app.innerHTML = renderSuperAdmin();
+      else {
+        const store = getStore(), user = getUser();
+        if (!store || !user || !user.active || store.status === 'suspended') {
+          state.session = null; saveState(); app.innerHTML = renderAuth(); return;
+        }
+        app.innerHTML = renderStoreShell(store, user);
+        if (state.activeTab === 'new-order') updateDraftCartUI();
+      }
+    }
+
+    /* =========================================================================
+     * 4. شاشة الدخول والتسجيل
+     * ========================================================================= */
+    function renderAuth() {
+      const isLogin = state.authMode === 'login';
+      return `
+        <div class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950">
+          <div class="w-full max-w-md flex items-center justify-between mb-4">
+            <button onclick="toggleLang()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 flex items-center gap-2 transition">
+              <i class="fa-solid fa-globe"></i> <span>${state.lang==='ar'?'English':'العربية'}</span>
+            </button>
+            <button onclick="openSuperAdminModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-white/40 hover:text-white flex items-center justify-center transition" title="Super Admin">
+              <i class="fa-solid fa-shield-halved text-xs"></i>
+            </button>
+          </div>
+          <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+            <div class="bg-gradient-to-l from-emerald-600 to-teal-700 p-6 text-white text-center">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-white/20 flex items-center justify-center mb-2"><i class="fa-solid fa-sparkles text-2xl"></i></div>
+              <h1 class="text-2xl font-black">${t('appName')}</h1>
+              <p class="text-[11px] text-emerald-100 mt-1 font-semibold">${t('tagline')}</p>
+            </div>
+            <div class="grid grid-cols-2 p-2 bg-slate-100 gap-2">
+              <button onclick="state.authMode='login';render()" class="py-2.5 rounded-xl text-xs font-extrabold transition ${isLogin?'bg-white text-emerald-700 shadow-sm':'text-slate-500'}">${t('loginTab')}</button>
+              <button onclick="state.authMode='register';render()" class="py-2.5 rounded-xl text-xs font-extrabold transition ${!isLogin?'bg-white text-emerald-700 shadow-sm':'text-slate-500'}">${t('registerTab')}</button>
+            </div>
+            <div class="p-6">
+              ${isLogin ? `
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('storeCode')}</label><input id="l-code" type="text" required placeholder="1001" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold text-center tracking-widest outline-none focus:border-emerald-500" /></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('pinCode')} (${t('pinHint')})</label><input id="l-pin" type="password" inputmode="numeric" maxlength="10" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold text-center tracking-widest outline-none focus:border-emerald-500" /></div>
+                  <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">${t('loginBtn')}</button>
+                </form>
+                <div class="mt-4 pt-4 border-t border-slate-100 space-y-2">
+                  <button onclick="fillDemo('1001','1234')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">${t('demoOwner')}</button>
+                  <button onclick="fillDemo('1001','0000')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">${t('demoStaff')}</button>
+                </div>
+              ` : `
+                <form onsubmit="handleRegister(event)" class="space-y-3">
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('storeName')}</label><input id="r-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" /></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('ownerName')}</label><input id="r-owner" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" /></div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('storeCode')}</label><input id="r-code" type="text" required placeholder="2001" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('pinCode')} (4-10)</label><input id="r-pin" type="password" inputmode="numeric" maxlength="10" required placeholder="1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                  </div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('country')} (22)</label>
+                    <select id="r-country" onchange="onRegCountry(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+                      ${ARAB_COUNTRIES.map(c => `<option value="${c.code}">${state.lang==='ar'?c.nameAr:c.nameEn} (${c.dial} • ${c.currency})</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('dialCode')}</label><input id="r-dial" type="text" dir="ltr" value="+962" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('currency')}</label><input id="r-cur" type="text" value="د.أ" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                  </div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('ownerWhatsapp')}</label><input id="r-wa" type="tel" dir="ltr" required placeholder="790000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                  <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">${t('registerBtn')}</button>
+                </form>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 5. الهيكل الرئيسي للمحل
+     * ========================================================================= */
+    function renderStoreShell(store, user) {
+      const isOwner = user.role === 'owner';
+      const canFin = isOwner || user.perms?.finance;
+      const canSet = isOwner || user.perms?.prices || user.perms?.staff;
+      const canNotif = isOwner || user.role === 'manager';
+      const unread = store.notifications.filter(n => !n.read).length;
+
+      if (state.activeTab === 'finance' && !canFin) state.activeTab = 'new-order';
+      if (state.activeTab === 'settings' && !canSet) state.activeTab = 'new-order';
+
+      return `
+        <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
+          <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0"><i class="fa-solid fa-sparkles text-emerald-400"></i></div>
+              <div class="min-w-0">
+                <h1 class="text-sm sm:text-base font-black truncate">${esc(store.name)}</h1>
+                <div class="text-[11px] text-slate-300 font-semibold truncate">#${esc(store.code)} • ${esc(user.name)} (${getRoleLbl(user.role)}) • <span class="text-emerald-400 font-bold">${esc(store.currency)}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${canNotif ? `<button onclick="openNotifModal()" class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-bell text-sm"></i>${unread>0?`<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center">${unread}</span>`:''}</button>`:''}
+              <button onclick="toggleLang()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">${state.lang==='ar'?'EN':'عربي'}</button>
+              <button onclick="handleLogout()" class="px-2.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">${t('logout')}</span></button>
+            </div>
+          </div>
+          <div class="max-w-6xl mx-auto px-3 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${navBtn('new-order', 'fa-plus-circle', t('tabNewOrder'))}
+            ${navBtn('orders', 'fa-list-check', `${t('tabOrders')} (${store.orders.length})`)}
+            ${canFin ? navBtn('finance', 'fa-wallet', t('tabFinance')) : ''}
+            ${canSet ? navBtn('settings', 'fa-sliders', t('tabSettings')) : ''}
+          </div>
+        </header>
+        <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5">
+          ${state.activeTab==='new-order' ? renderNewOrder(store) : ''}
+          ${state.activeTab==='orders' ? renderOrders(store, user) : ''}
+          ${state.activeTab==='finance' && canFin ? renderFinance(store) : ''}
+          ${state.activeTab==='settings' && canSet ? renderSettings(store, user) : ''}
+        </main>
+      `;
+    }
+    function navBtn(tab, icon, label) {
+      const a = state.activeTab === tab;
+      return `<button onclick="state.activeTab='${tab}';saveState();render()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5 ${a?'bg-emerald-500 text-white shadow':'bg-white/10 text-slate-200 hover:bg-white/20'}"><i class="fa-solid ${icon}"></i><span>${label}</span></button>`;
+    }
+
+    /* =========================================================================
+     * 6. تبويب «طلب جديد» (حقول الإدخال محمية بالكامل)
+     * ========================================================================= */
+    function renderNewOrder(store) {
+      const d = state.draftOrder, c = getCountry(store.countryCode), cName = state.lang==='ar'?c.nameAr:c.nameEn, cat = d.activeCat || 'carpet';
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('customerName')}</label><input id="d-cust-name" type="text" value="${esc(d.customerName)}" oninput="state.draftOrder.customerName=this.value" placeholder="${state.lang==='ar'?'الاسم الكامل':'Full Name'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-emerald-500" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('customerPhone')} (${esc(cName)} ${esc(store.dial)})</label><input id="d-cust-phone" type="tel" dir="ltr" value="${esc(d.phone)}" oninput="state.draftOrder.phone=this.value" placeholder="790000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-center outline-none focus:border-emerald-500" /></div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${[['carpet','fa-rug',t('catCarpet')],['furn','fa-couch',t('catFurn')],['dry','fa-shirt',t('catDry')],['car','fa-car-side',t('catCar')]].map(([id,ic,lbl]) => `
+                <button type="button" onclick="switchOrderCat('${id}')" id="cat-btn-${id}" class="p-2.5 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-1.5 ${cat===id?'bg-slate-900 text-white border-slate-900 shadow':'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                  <i class="fa-solid ${ic}"></i><span class="truncate">${lbl}</span>
+                </button>`).join('')}
+            </div>
+
+            <!-- Carpet Panel -->
+            <div id="cat-panel-carpet" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 ${cat==='carpet'?'':'hidden'}">
+              <div class="flex items-center justify-between"><span class="text-sm font-black text-slate-800">${t('catCarpet')}</span><span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">${Number(store.pricing.carpetPerM2).toFixed(2)} ${esc(store.currency)} / م²</span></div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${[[2,3],[3,4],[4,5],[4,6]].map(([w,l]) => `<button type="button" onclick="addCarpet(${l},${w},1)" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 transition text-center"><div class="text-sm font-black">${w}×${l} م</div><div class="text-[11px] font-bold text-emerald-600">${(w*l*Number(store.pricing.carpetPerM2)).toFixed(2)} ${esc(store.currency)}</div></button>`).join('')}
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 items-end pt-3 border-t border-slate-100">
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">${t('length')}</label><input id="c-len" type="number" step="0.1" value="3" class="w-full p-2 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">${t('width')}</label><input id="c-wid" type="number" step="0.1" value="2" class="w-full p-2 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">${t('qty')}</label><input id="c-qty" type="number" min="1" value="1" class="w-full p-2 rounded-xl border border-slate-300 text-sm font-bold text-center" /></div>
+                <button type="button" onclick="addManualCarpet()" class="col-span-3 sm:col-span-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">${t('addToCart')}</button>
+              </div>
+            </div>
+
+            <!-- Upholstery & Blankets Panel -->
+            <div id="cat-panel-furn" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 ${cat==='furn'?'':'hidden'}">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${FURN_ITEMS.map(f => `<button type="button" onclick="addFurnItem('${f.key}')" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 transition text-center"><div class="text-xs font-black text-slate-800">${state.lang==='ar'?f.ar:f.en}</div><div class="text-[11px] font-bold text-emerald-600 mt-0.5">${Number(store.pricing.furn[f.key]||0).toFixed(2)} ${esc(store.currency)}</div></button>`).join('')}
+                ${(store.pricing.customItems||[]).filter(ci=>ci.cat==='furn').map(ci => `<button type="button" onclick="addCustomItem('${ci.id}')" class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 transition text-center"><div class="text-xs font-black">${state.lang==='ar'?esc(ci.nameAr):esc(ci.nameEn||ci.nameAr)}</div><div class="text-[11px] font-bold text-emerald-700 mt-0.5">${Number(ci.price).toFixed(2)} ${esc(store.currency)}</div></button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Dry Clean Panel -->
+            <div id="cat-panel-dry" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 ${cat==='dry'?'':'hidden'}">
+              <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
+                <select id="dry-service" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="wash_iron">${t('serviceWashIron')}</option>
+                  <option value="iron_only">${t('serviceIronOnly')}</option>
+                  <option value="dry_clean">${t('serviceDryClean')}</option>
+                </select>
+                <input id="dry-qty" type="number" min="1" value="1" class="w-20 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center" />
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${DRY_ITEMS.map(it => `<button type="button" onclick="addDryItem('${it.key}')" class="p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 transition text-center"><div class="text-xs font-black text-slate-800">${state.lang==='ar'?it.ar:it.en}</div><div class="text-[11px] font-bold text-teal-600">${Number(store.pricing.dry[it.key]||0).toFixed(2)} ${esc(store.currency)}</div></button>`).join('')}
+                ${(store.pricing.customItems||[]).filter(ci=>ci.cat==='dry').map(ci => `<button type="button" onclick="addCustomItem('${ci.id}')" class="p-2.5 rounded-xl border border-teal-200 bg-teal-50/40 text-center"><div class="text-xs font-black">${state.lang==='ar'?esc(ci.nameAr):esc(ci.nameEn||ci.nameAr)}</div><div class="text-[11px] font-bold text-teal-700">${Number(ci.price).toFixed(2)} ${esc(store.currency)}</div></button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Vehicles Panel -->
+            <div id="cat-panel-car" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 ${cat==='car'?'':'hidden'}">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <select id="car-size" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">${VEH_TYPES.map(v=>`<option value="${v}">${getVehLbl(v)}</option>`).join('')}</select>
+                <select id="car-type" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="normal">${t('washNormal')}</option><option value="vip">${t('washVip')}</option><option value="dry">${t('washDry')}</option></select>
+                <button type="button" onclick="addCarItem()" class="py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold">${t('addToCart')}</button>
+              </div>
+              ${(store.pricing.customItems||[]).filter(ci=>ci.cat==='car'||ci.cat==='carpet').length>0 ? `<div class="pt-2 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-2">${(store.pricing.customItems||[]).filter(ci=>ci.cat==='car'||ci.cat==='carpet').map(ci=>`<button type="button" onclick="addCustomItem('${ci.id}')" class="p-2 rounded-xl border border-slate-200 bg-slate-50 text-center"><div class="text-xs font-black">${state.lang==='ar'?esc(ci.nameAr):esc(ci.nameEn||ci.nameAr)}</div><div class="text-[11px] font-bold text-teal-600">${Number(ci.price).toFixed(2)} ${esc(store.currency)}</div></button>`).join('')}</div>`:''}
+            </div>
+          </div>
+
+          <!-- Cart Summary -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col h-fit space-y-3">
+            <h2 class="text-sm font-black text-slate-800 flex items-center justify-between">
+              <span><i class="fa-solid fa-receipt text-emerald-600 mx-1"></i> ${t('orderItems')}</span>
+              <span id="cart-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+            </h2>
+            <div id="cart-items-box" class="space-y-2 max-h-56 overflow-y-auto"></div>
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">${t('paymentMethod')}</label>
+                  <select id="d-pay-method" onchange="onDraftPayChange()" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="cash" ${d.paymentMethod==='cash'?'selected':''}>${t('payCash')}</option>
+                    <option value="cliq" ${d.paymentMethod==='cliq'?'selected':''}>${t('payCliq')}</option>
+                    <option value="card" ${d.paymentMethod==='card'?'selected':''}>${t('payCard')}</option>
+                    <option value="transfer" ${d.paymentMethod==='transfer'?'selected':''}>${t('payTransfer')}</option>
+                  </select>
+                </div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">${t('paymentStatus')}</label>
+                  <select id="d-pay-status" onchange="onDraftPayChange()" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="unpaid" ${d.paymentStatus==='unpaid'?'selected':''}>${t('unpaid')}</option>
+                    <option value="paid" ${d.paymentStatus==='paid'?'selected':''}>${t('paid')}</option>
+                    <option value="partial" ${d.paymentStatus==='partial'?'selected':''}>${t('partial')}</option>
+                  </select>
+                </div>
+              </div>
+              <div id="cliq-hint-box" class="${d.paymentMethod==='cliq'?'':'hidden'} p-2 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-bold text-blue-800 flex items-center justify-between">
+                <span>CliQ: <span dir="ltr">${esc(store.cliqAlias||'-')}</span></span>
+                ${store.cliqAlias?`<button type="button" onclick="copyText('${esc(store.cliqAlias)}')" class="text-blue-600 underline text-[10px]">Copy</button>`:''}
+              </div>
+              <div id="partial-pay-box" class="${d.paymentStatus==='partial'?'':'hidden'} grid grid-cols-2 gap-2 p-2 rounded-xl bg-amber-50 border border-amber-200">
+                <div><label class="block text-[10px] font-bold text-amber-800">${t('paidAmount')}</label><input id="d-paid-amt" type="number" step="0.5" min="0" value="${esc(d.paidAmount)}" oninput="state.draftOrder.paidAmount=this.value;updateDraftPaymentUI()" class="w-full px-2 py-1 rounded border border-amber-300 text-xs font-bold text-center bg-white" /></div>
+                <div class="text-center flex flex-col justify-center"><span class="text-[10px] font-bold text-amber-700">${t('remaining')}</span><span id="d-remaining" class="text-xs font-black text-amber-900">0.00</span></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${QUICK_NOTE_TAGS.map(tg=>`<button type="button" onclick="addQuickNote('${state.lang==='ar'?tg.ar:tg.en}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-[10px] font-bold transition">${state.lang==='ar'?tg.ar:tg.en}</button>`).join('')}
+              </div>
+              <textarea id="d-notes" rows="2" oninput="state.draftOrder.notes=this.value" placeholder="${t('notes')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold resize-none">${esc(d.notes)}</textarea>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2">
+                <select id="d-disc-type" onchange="state.draftOrder.discountType=this.value;updateDraftCartUI()" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white">
+                  <option value="fixed" ${d.discountType==='fixed'?'selected':''}>${t('discountFixed')} (${esc(store.currency)})</option>
+                  <option value="percent" ${d.discountType==='percent'?'selected':''}>${t('discountPercent')}</option>
+                </select>
+                <input id="d-disc-val" type="number" step="0.5" min="0" value="${esc(d.discountValue)}" oninput="state.draftOrder.discountValue=this.value;updateDraftCartUI()" placeholder="${t('discount')}" class="flex-1 px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-center bg-white" />
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-xs">
+                <div class="flex justify-between font-bold text-slate-600"><span>${t('subtotal')}</span><span id="cart-subtotal">0.00 ${esc(store.currency)}</span></div>
+                <div class="flex justify-between font-bold text-rose-600"><span>${t('discount')}</span><span id="cart-discount">0.00 ${esc(store.currency)}</span></div>
+                <div class="flex justify-between text-sm font-black text-emerald-700 pt-1 border-t border-emerald-200"><span>${t('netTotal')}</span><span id="cart-total">0.00 ${esc(store.currency)}</span></div>
+              </div>
+              <button type="button" onclick="submitOrder()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-lg transition"><i class="fa-solid fa-check-circle mx-1"></i> ${t('saveOrder')}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchOrderCat(cat) {
+      state.draftOrder.activeCat = cat;
+      ['carpet','furn','dry','car'].forEach(id => {
+        document.getElementById('cat-panel-'+id)?.classList.toggle('hidden', id !== cat);
+        const btn = document.getElementById('cat-btn-'+id);
+        if (btn) btn.className = `p-2.5 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-1.5 ${id===cat?'bg-slate-900 text-white border-slate-900 shadow':'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`;
+      });
+    }
+    function updateDraftCartUI() {
+      const store = getStore(); if (!store) return;
+      const box = document.getElementById('cart-items-box');
+      if (!box) return;
+      const items = state.draftOrder.items;
+      const { subtotal, discount, total } = calcTotals(items, state.draftOrder.discountType, state.draftOrder.discountValue);
+      document.getElementById('cart-count').textContent = items.length;
+      document.getElementById('cart-subtotal').textContent = `${subtotal.toFixed(2)} ${store.currency}`;
+      document.getElementById('cart-discount').textContent = `-${discount.toFixed(2)} ${store.currency}`;
+      document.getElementById('cart-total').textContent = `${total.toFixed(2)} ${store.currency}`;
+      box.innerHTML = items.length===0 ? `<div class="text-center py-6 text-xs font-bold text-slate-400 border border-dashed border-slate-200 rounded-xl">${t('noItemsYet')}</div>` : items.map((it,idx)=>`<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs"><span class="font-bold text-slate-700 truncate">${esc(it.label)}</span><div class="flex items-center gap-2 shrink-0"><span class="font-black text-emerald-700">${Number(it.price).toFixed(2)} ${esc(store.currency)}</span><button type="button" onclick="removeDraftItem(${idx})" class="text-rose-500"><i class="fa-solid fa-xmark"></i></button></div></div>`).join('');
+      updateDraftPaymentUI();
+    }
+    function onDraftPayChange() {
+      state.draftOrder.paymentMethod = document.getElementById('d-pay-method').value;
+      state.draftOrder.paymentStatus = document.getElementById('d-pay-status').value;
+      updateDraftPaymentUI();
+    }
+    function updateDraftPaymentUI() {
+      const store = getStore(); if (!store) return;
+      document.getElementById('cliq-hint-box')?.classList.toggle('hidden', state.draftOrder.paymentMethod !== 'cliq');
+      document.getElementById('partial-pay-box')?.classList.toggle('hidden', state.draftOrder.paymentStatus !== 'partial');
+      const remEl = document.getElementById('d-remaining');
+      if (remEl) {
+        const { total } = calcTotals(state.draftOrder.items, state.draftOrder.discountType, state.draftOrder.discountValue);
+        remEl.textContent = `${Math.max(0, total - (parseFloat(state.draftOrder.paidAmount)||0)).toFixed(2)} ${store.currency}`;
+      }
+    }
+    function addCarpet(l, w, q=1) {
+      const store = getStore(); if (!store) return;
+      const area = l*w*q, price = area * Number(store.pricing.carpetPerM2||0);
+      state.draftOrder.items.push({ label: state.lang==='ar'?`سجاد ${w}×${l}م (×${q})`:`Carpet ${w}×${l}m (×${q})`, price });
+      updateDraftCartUI();
+    }
+    function addManualCarpet() {
+      const l = parseFloat(document.getElementById('c-len').value)||0, w = parseFloat(document.getElementById('c-wid').value)||0, q = parseInt(document.getElementById('c-qty').value,10)||1;
+      if (l<=0||w<=0) return showToast(state.lang==='ar'?'أدخل الطول والعرض':'Enter valid dimensions', true);
+      addCarpet(l, w, q);
+    }
+    function addFurnItem(k) { const s=getStore(), m=FURN_ITEMS.find(x=>x.key===k); if(s&&m){ state.draftOrder.items.push({ label: state.lang==='ar'?m.ar:m.en, price: Number(s.pricing.furn[k]||0) }); updateDraftCartUI(); } }
+    function addDryItem(k) {
+      const s=getStore(), m=DRY_ITEMS.find(x=>x.key===k); if(!s||!m) return;
+      const svc = document.getElementById('dry-service').value, qty = parseInt(document.getElementById('dry-qty').value,10)||1;
+      const mult = Number(s.pricing.dryServiceMult?.[svc]||1);
+      const svcLbl = svc==='wash_iron'?t('serviceWashIron'):(svc==='iron_only'?t('serviceIronOnly'):t('serviceDryClean'));
+      state.draftOrder.items.push({ label: `${state.lang==='ar'?m.ar:m.en} (${svcLbl} ×${qty})`, price: Number(s.pricing.dry[k]||0)*mult*qty });
+      updateDraftCartUI();
+    }
+    function addCarItem() {
+      const s=getStore(); if(!s) return;
+      const sz = document.getElementById('car-size').value, tp = document.getElementById('car-type').value;
+      state.draftOrder.items.push({ label: `${getVehLbl(sz)} — ${getWashLbl(tp)}`, price: Number(s.pricing.car[sz][tp]||0) });
+      updateDraftCartUI();
+    }
+    function addCustomItem(id) {
+      const s=getStore(), ci=(s?.pricing.customItems||[]).find(x=>x.id===id); if(!ci) return;
+      state.draftOrder.items.push({ label: state.lang==='ar'?ci.nameAr:(ci.nameEn||ci.nameAr), price: Number(ci.price||0) });
+      updateDraftCartUI();
+    }
+    function addQuickNote(txt) {
+      const ta = document.getElementById('d-notes'), cur = (state.draftOrder.notes||'').trim();
+      if (!cur.includes(txt)) { state.draftOrder.notes = cur ? `${cur} | ${txt}` : txt; if (ta) ta.value = state.draftOrder.notes; }
+    }
+    function removeDraftItem(i) { state.draftOrder.items.splice(i,1); updateDraftCartUI(); }
+
+    function pushNotif(store, type, order, staffName) {
+      store.notifications.unshift({ id:'n-'+Date.now(), type, orderNumber:order.number, customerName:order.customerName, staffName, amount:order.total, time:new Date().toLocaleString(state.lang==='ar'?'ar-EG':'en-US'), read:false });
+    }
+    function submitOrder() {
+      const store=getStore(), user=getUser(), d=state.draftOrder; if(!store||!user) return;
+      if (!d.customerName.trim()||!d.phone.trim()||d.items.length===0) return showToast(state.lang==='ar'?'أدخل بيانات العميل وصنفاً واحداً على الأقل':'Enter customer & items', true);
+      const { subtotal, discount, total } = calcTotals(d.items, d.discountType, d.discountValue);
+      const order = {
+        id:'ord-'+Date.now(),
+        number:(store.orders.length>0?Math.max(...store.orders.map(o=>o.number)):100)+1,
+        customerName:d.customerName.trim(), phone:d.phone.trim(), notes:d.notes.trim(),
+        paymentMethod:d.paymentMethod, paymentStatus:d.paymentStatus,
+        paidAmount:d.paymentStatus==='paid'?total:(d.paymentStatus==='partial'?(parseFloat(d.paidAmount)||0):0),
+        status:'new', items:[...d.items], subtotal, discount, total, createdAt:new Date().toISOString()
+      };
+      store.orders.unshift(order);
+      pushNotif(store, 'receive', order, user.name);
+      state.draftOrder = emptyDraft(); state.activeTab = 'orders'; saveState(); render();
+      showToast(state.lang==='ar'?`تم حفظ الطلب #${order.number}`:`Order #${order.number} saved`);
+    }
+
+    /* =========================================================================
+     * 7. تبويب «الطلبات والمتابعة»
+     * ========================================================================= */
+    function renderOrders(store, user) {
+      const canDel = user.role==='owner' || user.perms?.deleteOrders;
+      const q = (state.orderSearch||'').toLowerCase().trim();
+      const list = store.orders.filter(o =>
+        (state.orderFilterStatus==='all'||o.status===state.orderFilterStatus) &&
+        (state.orderFilterMethod==='all'||o.paymentMethod===state.orderFilterMethod) &&
+        (!q || (o.customerName||'').toLowerCase().includes(q) || String(o.number).includes(q) || (o.phone||'').includes(q))
+      );
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row gap-2.5">
+            <input type="text" value="${esc(state.orderSearch)}" oninput="state.orderSearch=this.value;render()" placeholder="${t('searchOrders')}" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:border-emerald-500" />
+            <select onchange="state.orderFilterStatus=this.value;render()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="all" ${state.orderFilterStatus==='all'?'selected':''}>${t('allStatuses')}</option>
+              <option value="new" ${state.orderFilterStatus==='new'?'selected':''}>${t('statusNew')}</option>
+              <option value="progress" ${state.orderFilterStatus==='progress'?'selected':''}>${t('statusProgress')}</option>
+              <option value="ready" ${state.orderFilterStatus==='ready'?'selected':''}>${t('statusReady')}</option>
+              <option value="delivered" ${state.orderFilterStatus==='delivered'?'selected':''}>${t('statusDelivered')}</option>
+            </select>
+            <select onchange="state.orderFilterMethod=this.value;render()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="all" ${state.orderFilterMethod==='all'?'selected':''}>${t('allMethods')}</option>
+              <option value="cash" ${state.orderFilterMethod==='cash'?'selected':''}>${t('payCash')}</option>
+              <option value="cliq" ${state.orderFilterMethod==='cliq'?'selected':''}>${t('payCliq')}</option>
+              <option value="card" ${state.orderFilterMethod==='card'?'selected':''}>${t('payCard')}</option>
+              <option value="transfer" ${state.orderFilterMethod==='transfer'?'selected':''}>${t('payTransfer')}</option>
+            </select>
+          </div>
+          <div class="space-y-3">
+            ${list.length===0?`<div class="bg-white rounded-2xl p-10 text-center text-xs font-bold text-slate-400 border border-slate-200">${t('noOrders')}</div>`:list.map(o=>{
+              const intl = formatIntlPhone(o.phone, store.dial);
+              return `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-black">#${o.number}</span><span class="text-sm font-black">${esc(o.customerName)}</span><span class="text-xs font-bold text-slate-500" dir="ltr">${esc(store.dial)} ${esc(o.phone)}</span></div>
+                    <div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-slate-100">${getPayMethodLbl(o.paymentMethod)}</span><span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-50 text-emerald-700">${getStatusLbl(o.status)}</span></div>
+                  </div>
+                  <div class="text-xs text-slate-600 font-semibold bg-slate-50 p-2.5 rounded-xl space-y-1">${o.items.map(it=>`<div class="flex justify-between"><span>• ${esc(it.label)}</span><span class="font-bold">${Number(it.price).toFixed(2)} ${esc(store.currency)}</span></div>`).join('')}${o.notes?`<div class="text-amber-700 pt-1 border-t border-slate-200">${esc(o.notes)}</div>`:''}</div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-black text-emerald-700">${t('total')}: ${Number(o.total).toFixed(2)} ${esc(store.currency)} <span class="text-[11px] font-bold text-slate-500">(${getPayStatusLbl(o.paymentStatus)})</span></div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <select onchange="updateOrderStatus('${o.id}',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white">
+                        <option value="new" ${o.status==='new'?'selected':''}>${t('statusNew')}</option>
+                        <option value="progress" ${o.status==='progress'?'selected':''}>${t('statusProgress')}</option>
+                        <option value="ready" ${o.status==='ready'?'selected':''}>${t('statusReady')}</option>
+                        <option value="delivered" ${o.status==='delivered'?'selected':''}>${t('statusDelivered')}</option>
+                      </select>
+                      <a href="tel:+${intl}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold"><i class="fa-solid fa-phone"></i></a>
+                      <a href="${buildOrderWaUrl(store,o,'receive')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplReceive')}</a>
+                      <a href="${buildOrderWaUrl(store,o,'ready')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-blue-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplReady')}</a>
+                      <a href="${buildOrderWaUrl(store,o,'deliver')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-teal-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplDeliver')}</a>
+                      ${canDel?`<button onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>`:''}
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function updateOrderStatus(id, st) {
+      const store=getStore(), user=getUser(), o=store?.orders.find(x=>x.id===id); if(!o||!user) return;
+      const prev=o.status; o.status=st;
+      if (st==='delivered' && prev!=='delivered') pushNotif(store, 'deliver', o, user.name);
+      saveState(); render();
+    }
+    function deleteOrder(id) { const s=getStore(); if(s){ s.orders=s.orders.filter(x=>x.id!==id); saveState(); render(); } }
+
+    /* =========================================================================
+     * 8. تبويب «المالية والصندوق» — مع فلاتر يومي / أسبوعي / شهري / سنوي
+     * ========================================================================= */
+    function renderFinance(store) {
+      const p = state.financePeriod || 'daily';
+      const pOrders = store.orders.filter(o => isInPeriod(o.createdAt, p));
+      const pExpenses = store.expenses.filter(e => isInPeriod(e.date, p));
+
+      const sumBy = m => pOrders.filter(o => o.paymentMethod === m).reduce((s, o) => s + Number(o.total || 0), 0);
+      const totalRev = pOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const totalExp = pExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const net = totalRev - totalExp;
+
+      return `
+        <div class="space-y-4">
+          <!-- Period Filter Tabs -->
+          <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200/80 grid grid-cols-4 gap-2">
+            ${[['daily', t('periodDaily')], ['weekly', t('periodWeekly')], ['monthly', t('periodMonthly')], ['yearly', t('periodYearly')]].map(([id, lbl]) => `
+              <button onclick="state.financePeriod='${id}';saveState();render()" class="py-2.5 rounded-xl text-xs font-extrabold transition ${p===id?'bg-slate-900 text-white shadow':'text-slate-600 hover:bg-slate-100'}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <!-- Main KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-500">${t('ordersCount')}</div>
+              <div class="text-2xl font-black text-slate-900 mt-1">${pOrders.length}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-500">${t('revenue')}</div>
+              <div class="text-2xl font-black text-emerald-600 mt-1">${totalRev.toFixed(2)} <span class="text-xs">${esc(store.currency)}</span></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-500">${t('expenses')}</div>
+              <div class="text-2xl font-black text-rose-600 mt-1">${totalExp.toFixed(2)} <span class="text-xs">${esc(store.currency)}</span></div>
+            </div>
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+              <div class="text-[11px] font-bold text-slate-300">${t('netCash')}</div>
+              <div class="text-2xl font-black text-emerald-400 mt-1">${net.toFixed(2)} <span class="text-xs">${esc(store.currency)}</span></div>
+            </div>
+          </div>
+
+          <!-- Breakdown by Payment Method -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80"><div class="text-[11px] font-bold text-slate-500">${t('payCash')}</div><div class="text-lg font-black text-emerald-600">${sumBy('cash').toFixed(2)} ${esc(store.currency)}</div></div>
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80"><div class="text-[11px] font-bold text-slate-500">${t('payCliq')}</div><div class="text-lg font-black text-blue-600">${sumBy('cliq').toFixed(2)} ${esc(store.currency)}</div></div>
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80"><div class="text-[11px] font-bold text-slate-500">${t('payCard')}</div><div class="text-lg font-black text-purple-600">${sumBy('card').toFixed(2)} ${esc(store.currency)}</div></div>
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80"><div class="text-[11px] font-bold text-slate-500">${t('payTransfer')}</div><div class="text-lg font-black text-teal-600">${sumBy('transfer').toFixed(2)} ${esc(store.currency)}</div></div>
+          </div>
+
+          <!-- Add Expense -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <h2 class="text-sm font-black mb-3">${t('addExpense')}</h2>
+            <form onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input id="e-desc" type="text" required placeholder="${t('expenseDesc')}" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <input id="e-amt" type="number" step="0.01" min="0.01" required placeholder="${t('expenseAmount')}" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center" />
+              <button type="submit" class="py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">${t('saveExpense')}</button>
+            </form>
+          </div>
+
+          <!-- Filtered Expenses List -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <h2 class="text-sm font-black mb-3">${t('expensesList')}</h2>
+            ${pExpenses.length===0?`<div class="text-center py-6 text-xs font-bold text-slate-400">${t('noExpenses')}</div>`:`<div class="space-y-2">${pExpenses.map(ex=>`<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs"><div><div class="font-bold">${esc(ex.desc)}</div><div class="text-slate-400">${esc(ex.date)}</div></div><div class="flex items-center gap-3"><span class="font-black text-rose-600">${Number(ex.amount).toFixed(2)} ${esc(store.currency)}</span><button onclick="deleteExpense('${ex.id}')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')}</div>`}
+          </div>
+        </div>
+      `;
+    }
+    function handleAddExpense(e) {
+      e.preventDefault(); const store=getStore(); if(!store) return;
+      const desc=document.getElementById('e-desc').value.trim(), amount=parseFloat(document.getElementById('e-amt').value)||0;
+      if(!desc||amount<=0) return;
+      store.expenses.unshift({ id:'exp-'+Date.now(), desc, amount, date:new Date().toISOString().split('T')[0] });
+      saveState(); render();
+    }
+    function deleteExpense(id) { const s=getStore(); if(s){ s.expenses=s.expenses.filter(x=>x.id!==id); saveState(); render(); } }
+
+    /* =========================================================================
+     * 9. تبويب «الإعدادات والأسعار والموظفين»
+     * ========================================================================= */
+    function renderSettings(store, user) {
+      const isOwner = user.role==='owner', canPrices = isOwner||user.perms?.prices, canStaff = isOwner||user.perms?.staff;
+      const tplKey = state.activeWaTpl || 'receive', tpl = getWaTpl(store, tplKey);
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+              <h2 class="text-sm font-black"><i class="fa-solid fa-store text-emerald-600 mx-1"></i> ${t('storeSettings')}</h2>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('storeName')}</label><input id="s-name" type="text" value="${esc(store.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" /></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('ownerName')}</label><input id="s-owner" type="text" value="${esc(store.ownerName||'')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('ownerWhatsapp')}</label><input id="s-wa" type="tel" dir="ltr" value="${esc(store.ownerWhatsapp)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center" /></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('cliqAlias')}</label><input id="s-cliq" type="text" dir="ltr" value="${esc(store.cliqAlias||'')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center" /></div>
+              </div>
+              <select id="s-country" onchange="onSettingsCountry(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                ${ARAB_COUNTRIES.map(c=>`<option value="${c.code}" ${store.countryCode===c.code?'selected':''}>${state.lang==='ar'?c.nameAr:c.nameEn} (${c.dial} • ${c.currency})</option>`).join('')}
+              </select>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('dialCode')}</label><input id="s-dial" type="text" dir="ltr" value="${esc(store.dial)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center" /></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('currency')}</label><input id="s-cur" type="text" value="${esc(store.currency)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center" /></div>
+              </div>
+              <button onclick="saveStoreInfo()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">${t('saveSettings')}</button>
+              ${isOwner?`<div class="pt-3 border-t border-slate-100 flex items-center gap-2"><input id="new-owner-pin" type="password" inputmode="numeric" maxlength="10" placeholder="${t('ownerPinLabel')}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center" /><button onclick="changeOwnerPin()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${t('saveSettings')}</button></div>`:''}
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between"><h2 class="text-sm font-black"><i class="fa-brands fa-whatsapp text-emerald-600 mx-1"></i> ${t('waTemplateTitle')}</h2><button onclick="restoreWaTemplate()" class="text-[11px] font-bold text-slate-500 hover:text-emerald-600">${t('restoreDefault')}</button></div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[['receive',t('waTplReceive')],['ready',t('waTplReady')],['deliver',t('waTplDeliver')]].map(([k,lbl])=>`<button type="button" onclick="state.activeWaTpl='${k}';render()" class="py-1.5 rounded-lg text-[11px] font-extrabold border ${tplKey===k?'bg-emerald-600 text-white border-emerald-600':'bg-slate-50 text-slate-600 border-slate-200'}">${lbl}</button>`).join('')}
+              </div>
+              <div class="text-[10px] text-slate-500 font-semibold" dir="ltr">{shop} {name} {id} {total} {currency} {status} {notes} {items}</div>
+              <textarea id="wa-tpl-input" rows="6" oninput="updateWaPreview()" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-semibold">${esc(tpl)}</textarea>
+              <button onclick="saveWaTemplate()" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">${t('saveSettings')}</button>
+              <div id="wa-preview-box" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] whitespace-pre-line font-semibold text-slate-700">${esc(formatWaMessage(store,{number:101,customerName:state.lang==='ar'?'أحمد':'Ahmed',status:'ready',notes:state.lang==='ar'?'مستعجل':'Urgent',items:[{label:'سجاد 3×4م',price:18}],total:16},tplKey,tpl))}</div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${canPrices?`
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <h2 class="text-sm font-black"><i class="fa-solid fa-tags text-amber-500 mx-1"></i> ${t('smartPricing')} (${esc(store.currency)})</h2>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">${t('catCarpet')} (م²)</label><input id="pr-carpet" type="number" step="0.05" value="${store.pricing.carpetPerM2}" class="w-full p-2 rounded-xl border border-slate-300 text-xs font-black text-center" /></div>
+                <div class="pt-2 border-t border-slate-100"><p class="text-[11px] font-black mb-2">${t('catFurn')}</p><div class="grid grid-cols-2 gap-2">${FURN_ITEMS.map(f=>`<div class="flex items-center justify-between gap-1 text-[11px] font-bold"><span>${state.lang==='ar'?f.ar:f.en}</span><input id="pr-f-${f.key}" type="number" step="0.5" value="${store.pricing.furn[f.key]}" class="w-16 p-1 rounded border border-slate-300 text-center" /></div>`).join('')}</div></div>
+                <div class="pt-2 border-t border-slate-100"><p class="text-[11px] font-black mb-2">${t('catDry')}</p><div class="grid grid-cols-2 gap-2">${DRY_ITEMS.map(d=>`<div class="flex items-center justify-between gap-1 text-[11px] font-bold"><span>${state.lang==='ar'?d.ar:d.en}</span><input id="pr-d-${d.key}" type="number" step="0.5" value="${store.pricing.dry[d.key]}" class="w-16 p-1 rounded border border-slate-300 text-center" /></div>`).join('')}</div></div>
+                <div class="pt-2 border-t border-slate-100"><p class="text-[11px] font-black mb-2">${t('catCar')}</p><div class="grid grid-cols-4 gap-1 text-[10px] font-bold text-slate-500 text-center mb-1"><span></span><span>${t('washNormal')}</span><span>VIP</span><span>Dry</span></div>${VEH_TYPES.map(v=>`<div class="grid grid-cols-4 gap-1 items-center mb-1"><span class="text-[10px] font-bold truncate">${getVehLbl(v)}</span><input id="pr-c-${v}-n" type="number" step="0.5" value="${store.pricing.car[v].normal}" class="p-1 rounded border border-slate-300 text-[11px] text-center" /><input id="pr-c-${v}-v" type="number" step="0.5" value="${store.pricing.car[v].vip}" class="p-1 rounded border border-slate-300 text-[11px] text-center" /><input id="pr-c-${v}-d" type="number" step="0.5" value="${store.pricing.car[v].dry}" class="p-1 rounded border border-slate-300 text-[11px] text-center" /></div>`).join('')}</div>
+                <button onclick="saveAllPricing()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">${t('saveSettings')}</button>
+                <div class="pt-3 border-t border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between"><h3 class="text-xs font-black">${t('customServicesTitle')}</h3><button type="button" onclick="openAddCustomServiceModal()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold">${t('addCustomService')}</button></div>
+                  ${(store.pricing.customItems||[]).map(ci=>`<div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px]"><span class="font-bold">${esc(ci.nameAr)} (${esc(ci.price)} ${esc(store.currency)})</span><button onclick="deleteCustomService('${ci.id}')" class="text-rose-500"><i class="fa-solid fa-trash"></i></button></div>`).join('')}
+                </div>
+              </div>
+            `:''}
+
+            ${canStaff?`
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between"><h2 class="text-sm font-black"><i class="fa-solid fa-users text-teal-600 mx-1"></i> ${t('staffManagement')}</h2><button onclick="copyStaffInvite()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">${t('copyStaffMsg')}</button></div>
+                <form onsubmit="handleAddStaff(event)" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="grid grid-cols-2 gap-2"><input id="st-name" type="text" required placeholder="${t('staffName')}" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" /><input id="st-phone" type="tel" dir="ltr" placeholder="${t('staffPhone')}" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-center bg-white" /></div>
+                  <div class="grid grid-cols-2 gap-2"><select id="st-role" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white"><option value="manager">${t('roleManager')}</option><option value="reception">${t('roleReception')}</option><option value="driver" selected>${t('roleDriver')}</option></select><input id="st-pin" type="password" inputmode="numeric" maxlength="10" required placeholder="PIN (4-10)" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-center bg-white" /></div>
+                  <div class="flex flex-wrap gap-2 text-[11px] font-bold text-slate-700"><label class="flex items-center gap-1"><input id="st-p-fin" type="checkbox" /> ${t('permFinance')}</label><label class="flex items-center gap-1"><input id="st-p-prc" type="checkbox" /> ${t('permPrices')}</label><label class="flex items-center gap-1"><input id="st-p-del" type="checkbox" /> ${t('permDelete')}</label><label class="flex items-center gap-1"><input id="st-p-stf" type="checkbox" /> ${t('permStaff')}</label></div>
+                  <button type="submit" class="w-full py-2 rounded-lg bg-teal-600 text-white text-xs font-extrabold">${t('addStaff')}</button>
+                </form>
+                <div class="space-y-2">
+                  ${store.staff.map(st=>`<div class="p-3 rounded-xl border ${st.active?'border-slate-200 bg-white':'border-rose-200 bg-rose-50/40'} space-y-2"><div class="flex items-start justify-between gap-2"><div><div class="flex items-center gap-2"><span class="text-xs font-black">${esc(st.name)}</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${st.active?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${st.active?t('statusActive'):t('statusSuspended')}</span></div><div class="text-[11px] text-slate-500">${getRoleLbl(st.role)} • PIN: ${esc(st.pin)}</div></div><div class="flex gap-1"><button onclick="toggleStaffActive('${st.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold ${st.active?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-800'}">${st.active?t('suspendBtn'):t('activateBtn')}</button><button onclick="confirmDeleteStaff('${st.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">${t('deleteBtn')}</button></div></div><div class="flex gap-2 pt-2 border-t border-slate-100"><input id="epin-${st.id}" type="password" inputmode="numeric" maxlength="10" placeholder="PIN جديد (4-10)" class="flex-1 px-2 py-1 rounded border border-slate-300 text-[11px] text-center" /><button onclick="updateStaffPin('${st.id}')" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[10px] font-bold">${t('saveSettings')}</button></div></div>`).join('')}
+                </div>
+              </div>
+            `:''}
+          </div>
+        </div>
+      `;
+    }
+
+    function onSettingsCountry(code) { const s=getStore(), c=getCountry(code); if(s){ s.countryCode=c.code; s.dial=c.dial; s.currency=c.currency; saveState(); render(); } }
+    function saveStoreInfo() {
+      const s=getStore(); if(!s) return;
+      s.name=document.getElementById('s-name').value.trim()||s.name;
+      s.ownerName=document.getElementById('s-owner').value.trim();
+      s.ownerWhatsapp=document.getElementById('s-wa').value.trim();
+      s.cliqAlias=document.getElementById('s-cliq').value.trim();
+      s.countryCode=document.getElementById('s-country').value;
+      s.dial=document.getElementById('s-dial').value.trim()||s.dial;
+      s.currency=document.getElementById('s-cur').value.trim()||s.currency;
+      saveState(); render(); showToast(state.lang==='ar'?'تم حفظ الإعدادات':'Settings saved');
+    }
+    function updateWaPreview() {
+      const s=getStore(), box=document.getElementById('wa-preview-box'); if(!s||!box) return;
+      box.textContent = formatWaMessage(s,{number:101,customerName:'أحمد',status:'ready',notes:'مستعجل',items:[{label:'سجاد 3×4م',price:18}],total:16},state.activeWaTpl||'receive',document.getElementById('wa-tpl-input').value);
+    }
+    function saveWaTemplate() { const s=getStore(); if(!s) return; s.waTemplates[state.lang][state.activeWaTpl||'receive']=document.getElementById('wa-tpl-input').value; saveState(); showToast(state.lang==='ar'?'تم حفظ القالب':'Template saved'); }
+    function restoreWaTemplate() { const s=getStore(), k=state.activeWaTpl||'receive'; if(s){ s.waTemplates[state.lang][k]=DEFAULT_WA_TEMPLATES[state.lang][k]; saveState(); render(); } }
+    function saveAllPricing() {
+      const s=getStore(); if(!s) return;
+      s.pricing.carpetPerM2=parseFloat(document.getElementById('pr-carpet').value)||0;
+      FURN_ITEMS.forEach(f=>s.pricing.furn[f.key]=parseFloat(document.getElementById('pr-f-'+f.key).value)||0);
+      DRY_ITEMS.forEach(d=>s.pricing.dry[d.key]=parseFloat(document.getElementById('pr-d-'+d.key).value)||0);
+      VEH_TYPES.forEach(v=>{ s.pricing.car[v].normal=parseFloat(document.getElementById(`pr-c-${v}-n`).value)||0; s.pricing.car[v].vip=parseFloat(document.getElementById(`pr-c-${v}-v`).value)||0; s.pricing.car[v].dry=parseFloat(document.getElementById(`pr-c-${v}-d`).value)||0; });
+      saveState(); render(); showToast(state.lang==='ar'?'تم تحديث الأسعار':'Prices updated');
+    }
+    function openAddCustomServiceModal() {
+      const s=getStore(); if(!s) return;
+      document.getElementById('modal-root').innerHTML=`<div class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()"><div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3"><h3 class="text-sm font-black">${t('addCustomService')}</h3><form onsubmit="handleAddCustomService(event)" class="space-y-2.5"><input id="cs-ar" type="text" required placeholder="${t('itemNameAr')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /><input id="cs-en" type="text" placeholder="${t('itemNameEn')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /><select id="cs-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"><option value="furn">${t('catFurn')}</option><option value="dry">${t('catDry')}</option><option value="carpet">${t('catCarpet')}</option><option value="car">${t('catCar')}</option></select><input id="cs-price" type="number" step="0.25" min="0" required placeholder="${esc(s.currency)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center" /><div class="flex gap-2"><button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">${t('cancel')}</button><button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">${t('addToCart')}</button></div></form></div></div>`;
+    }
+    function handleAddCustomService(e) {
+      e.preventDefault(); const s=getStore(); if(!s) return;
+      s.pricing.customItems.push({ id:'ci-'+Date.now(), nameAr:document.getElementById('cs-ar').value.trim(), nameEn:document.getElementById('cs-en').value.trim(), cat:document.getElementById('cs-cat').value, price:parseFloat(document.getElementById('cs-price').value)||0 });
+      closeModal(); saveState(); render();
+    }
+    function deleteCustomService(id) { const s=getStore(); if(s){ s.pricing.customItems=s.pricing.customItems.filter(x=>x.id!==id); saveState(); render(); } }
+    function changeOwnerPin() { const s=getStore(), p=toEnDigits(document.getElementById('new-owner-pin').value.trim()); if(!isValidPin(p)) return showToast('4-10 digits',true); s.ownerPin=p; saveState(); document.getElementById('new-owner-pin').value=''; showToast(state.lang==='ar'?'تم تحديث الرمز':'PIN updated'); }
+    function handleAddStaff(e) {
+      e.preventDefault(); const s=getStore(), p=toEnDigits(document.getElementById('st-pin').value.trim()); if(!isValidPin(p)) return showToast('4-10 digits',true);
+      s.staff.push({ id:'st-'+Date.now(), name:document.getElementById('st-name').value.trim(), phone:document.getElementById('st-phone').value.trim(), role:document.getElementById('st-role').value, pin:p, active:true, perms:{ finance:document.getElementById('st-p-fin').checked, prices:document.getElementById('st-p-prc').checked, deleteOrders:document.getElementById('st-p-del').checked, staff:document.getElementById('st-p-stf').checked } });
+      saveState(); render();
+    }
+    function toggleStaffActive(id) { const s=getStore(), st=s?.staff.find(x=>x.id===id); if(st){ st.active=!st.active; saveState(); render(); } }
+    function confirmDeleteStaff(id) {
+      document.getElementById('modal-root').innerHTML=`<div class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()"><div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center space-y-4"><p class="text-xs font-bold text-slate-700">${state.lang==='ar'?'هل تريد حذف الموظف نهائياً؟':'Permanently delete this employee?'}</p><div class="flex gap-2"><button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">${t('cancel')}</button><button onclick="deleteStaffNow('${id}')" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">${t('deleteBtn')}</button></div></div></div>`;
+    }
+    function deleteStaffNow(id) { const s=getStore(); if(s){ s.staff=s.staff.filter(x=>x.id!==id); closeModal(); saveState(); render(); } }
+    function updateStaffPin(id) { const s=getStore(), st=s?.staff.find(x=>x.id===id), p=toEnDigits(document.getElementById('epin-'+id)?.value.trim()||''); if(!isValidPin(p)) return showToast('4-10 digits',true); if(st){ st.pin=p; saveState(); render(); showToast(state.lang==='ar'?'تم تحديث الرمز':'PIN updated'); } }
+    function copyStaffInvite() { const s=getStore(); if(s) copyText(`${s.name}\n${t('storeCode')}: ${s.code}\n${window.location.href}`); }
+
+    /* =========================================================================
+     * 10. لوحة تحكم صاحب التطبيق (Super Admin)
+     * ========================================================================= */
+    function renderSuperAdmin() {
+      const list = Object.values(state.stores);
+      const active = list.filter(s=>s.status!=='suspended').length;
+      const staffTotal = list.reduce((s,x)=>s+(x.staff?.length||0),0);
+      const income = list.filter(s=>s.status!=='suspended').reduce((s,x)=>s+Number(x.monthlyFee||0),0);
+      return `
+        <header class="bg-slate-950 text-white shadow-lg"><div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between"><div><h1 class="text-base font-black text-emerald-400">${t('superAdminTitle')}</h1><p class="text-[11px] text-slate-400">${t('superAdminSub')}</p></div><div class="flex gap-2"><button onclick="toggleLang()" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold">${state.lang==='ar'?'EN':'عربي'}</button><button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-xs font-bold">${t('backToLogin')}</button></div></div></header>
+        <main class="max-w-5xl w-full mx-auto p-4 space-y-4">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">${t('privateNote')}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="text-[11px] text-slate-500 font-bold">${t('totalStores')}</div><div class="text-2xl font-black">${list.length}</div></div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="text-[11px] text-slate-500 font-bold">${t('activeStores')}</div><div class="text-2xl font-black text-emerald-600">${active}</div></div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="text-[11px] text-slate-500 font-bold">${t('totalStaffCount')}</div><div class="text-2xl font-black text-teal-600">${staffTotal}</div></div>
+            <div class="bg-slate-900 text-white rounded-2xl p-4"><div class="text-[11px] text-slate-300 font-bold">${t('platformIncome')}</div><div class="text-2xl font-black text-emerald-400">$${income.toFixed(2)}</div></div>
+          </div>
+          <div class="space-y-3">
+            ${list.map(s=>`<div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><h3 class="text-sm font-black">${esc(s.name)} #${esc(s.code)}</h3><div class="text-xs text-slate-500">${esc(s.ownerName||'-')} • ${esc(s.dial)} • ${esc(s.currency)} • WA: ${esc(s.ownerWhatsapp||'-')}</div></div><div class="flex items-center gap-2"><span class="px-2 py-1 rounded text-[11px] font-bold ${s.status!=='suspended'?'bg-emerald-50 text-emerald-700':'bg-rose-50 text-rose-700'}">${s.status!=='suspended'?t('statusActive'):t('statusSuspended')}</span><button onclick="toggleStoreSub('${s.code}')" class="px-3 py-1 rounded bg-slate-100 text-xs font-bold">${t('toggleStatus')}</button></div></div><div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-100 text-xs"><div class="flex items-center gap-2"><span class="font-bold">${t('monthlyFee')}:</span><input type="number" min="0" value="${Number(s.monthlyFee||0)}" onchange="state.stores['${s.code}'].monthlyFee=parseFloat(this.value)||0;saveState();render()" class="w-20 px-2 py-1 rounded border border-slate-300 text-center font-bold" /></div><div>${t('staffManagement')}: <strong>${s.staff.length}</strong> ${s.staff.map(st=>`• ${esc(st.name)} (${getRoleLbl(st.role)})`).join(' ')}</div></div></div>`).join('')}
+          </div>
+        </main>
+      `;
+    }
+    function openSuperAdminModal() {
+      document.getElementById('modal-root').innerHTML=`<div class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()"><div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center space-y-4"><h3 class="text-sm font-black">${t('superAdminTitle')}</h3><form onsubmit="handleSuperLogin(event)" class="space-y-3"><input id="sa-pin-in" type="password" inputmode="numeric" maxlength="10" required placeholder="${t('superAdminPin')}" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-bold" /><button type="submit" class="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-extrabold">${t('enterSuperAdmin')}</button></form><button onclick="closeModal()" class="text-xs font-bold text-slate-400">${t('close')}</button></div></div>`;
+    }
+    function openNotifModal() {
+      const s=getStore(); if(!s) return;
+      document.getElementById('modal-root').innerHTML=`<div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()"><div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden"><div class="p-4 bg-slate-900 text-white flex items-center justify-between"><h3 class="text-sm font-black">${t('notifications')}</h3><div class="flex gap-2"><button onclick="markAllRead()" class="text-[11px] font-bold text-emerald-300">${t('markAllRead')}</button><button onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div></div><div class="p-4 overflow-y-auto space-y-2 flex-1">${s.notifications.length===0?`<div class="text-center py-8 text-xs font-bold text-slate-400">${t('noNotifications')}</div>`:s.notifications.map(n=>`<div class="p-3 rounded-2xl border ${n.read?'bg-slate-50 border-slate-200':'bg-emerald-50 border-emerald-200'} space-y-1"><div class="flex justify-between text-xs"><span class="font-black">${n.type==='receive'?t('receivedOrder'):t('deliveredOrder')} #${n.orderNumber}</span><span class="text-[10px] text-slate-500">${esc(n.time)}</span></div><div class="text-[11px] text-slate-600">${esc(n.customerName)} • ${t('byStaff')}: ${esc(n.staffName)} • <strong>${Number(n.amount).toFixed(2)} ${esc(s.currency)}</strong></div><a href="${buildOwnerAlertWaUrl(s,n)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:underline"><i class="fa-brands fa-whatsapp"></i> ${t('sendOwnerWa')}</a></div>`).join('')}</div></div></div>`;
+    }
+    function markAllRead() { const s=getStore(); if(s){ s.notifications.forEach(n=>n.read=true); saveState(); openNotifModal(); render(); } }
+
+    /* =========================================================================
+     * 11. أحداث الدخول والخروج واللغة
+     * ========================================================================= */
+    function toggleLang() { state.lang=state.lang==='ar'?'en':'ar'; saveState(); render(); }
+    function fillDemo(c,p) { document.getElementById('l-code').value=c; document.getElementById('l-pin').value=p; }
+    function onRegCountry(code) { const c=getCountry(code); document.getElementById('r-dial').value=c.dial; document.getElementById('r-cur').value=c.currency; }
+    function handleLogin(e) {
+      e.preventDefault();
+      const code=document.getElementById('l-code').value.trim(), pin=toEnDigits(document.getElementById('l-pin').value.trim()), s=state.stores[code];
+      if(!s) return showToast(state.lang==='ar'?'كود المحل غير موجود':'Store not found', true);
+      if(s.status==='suspended') return showToast(state.lang==='ar'?'هذا المحل موقوف':'Store suspended', true);
+      if(pin===s.ownerPin) { state.session={type:'store',storeCode:code,userId:'owner',role:'owner'}; state.activeTab='new-order'; saveState(); render(); return; }
+      const st=s.staff.find(x=>x.pin===pin);
+      if(st) { if(!st.active) return showToast(state.lang==='ar'?'حساب الموظف موقوف':'Staff suspended', true); state.session={type:'store',storeCode:code,userId:st.id,role:st.role}; state.activeTab='new-order'; saveState(); render(); return; }
+      showToast(state.lang==='ar'?'رمز غير صحيح':'Invalid PIN', true);
+    }
+    function handleRegister(e) {
+      e.preventDefault();
+      const code=document.getElementById('r-code').value.trim(), pin=toEnDigits(document.getElementById('r-pin').value.trim());
+      if(state.stores[code]) return showToast(state.lang==='ar'?'الكود مستخدم':'Code exists', true);
+      if(!isValidPin(pin)) return showToast('4-10 digits', true);
+      state.stores[code] = {
+        code, name:document.getElementById('r-name').value.trim(), ownerName:document.getElementById('r-owner').value.trim(),
+        ownerWhatsapp:document.getElementById('r-wa').value.trim(), cliqAlias:'',
+        countryCode:document.getElementById('r-country').value, dial:document.getElementById('r-dial').value.trim(),
+        currency:document.getElementById('r-cur').value.trim(), ownerPin:pin, status:'active', monthlyFee:15,
+        createdAt:new Date().toISOString().split('T')[0], waTemplates:JSON.parse(JSON.stringify(DEFAULT_WA_TEMPLATES)),
+        pricing:defaultPricing(), staff:[], orders:[], expenses:[], notifications:[]
+      };
+      state.session={type:'store',storeCode:code,userId:'owner',role:'owner'}; state.activeTab='new-order'; saveState(); render();
+    }
+    function handleSuperLogin(e) {
+      e.preventDefault();
+      if(toEnDigits(document.getElementById('sa-pin-in').value.trim())===state.superAdminPin) { closeModal(); state.session={type:'superadmin'}; saveState(); render(); }
+      else showToast(state.lang==='ar'?'رمز غير صحيح':'Invalid PIN', true);
+    }
+    function toggleStoreSub(code) { const s=state.stores[code]; if(s){ s.status=s.status==='suspended'?'active':'suspended'; saveState(); render(); } }
+    function handleLogout() { state.session=null; saveState(); render(); }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
