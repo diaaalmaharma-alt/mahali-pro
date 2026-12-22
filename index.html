@@ -1279,6 +1279,40 @@ async function handleLogin(e) {
   saveState();
   render();
 }
+    async function fetchStoreDataFromServer(shopCode, pin) {
+  const client = window.supabaseClient || window.sb || window.supabase;
+  const [ordersRes, expensesRes] = await Promise.all([
+    client.rpc('get_store_orders', { p_shop_code: shopCode, p_pin: pin }),
+    client.rpc('get_store_expenses', { p_shop_code: shopCode, p_pin: pin })
+  ]);
+  if (ordersRes.error) throw ordersRes.error;
+  if (expensesRes.error) throw expensesRes.error;
+  return { orders: ordersRes.data || [], expenses: expensesRes.data || [] };
+}
+
+async function createOrderOnServer(shopCode, pin, payload) {
+  const client = window.supabaseClient || window.sb || window.supabase;
+  const { data, error } = await client.rpc('add_store_order', {
+    p_shop_code: shopCode,
+    p_pin: pin,
+    p_payload: payload
+  });
+  if (error) throw error;
+  return data;
+}
+
+async function createExpenseOnServer(shopCode, pin, title, amount, category = 'general') {
+  const client = window.supabaseClient || window.sb || window.supabase;
+  const { data, error } = await client.rpc('add_store_expense', {
+    p_shop_code: shopCode,
+    p_pin: pin,
+    p_title: title,
+    p_amount: amount,
+    p_category: category
+  });
+  if (error) throw error;
+  return data;
+}
     function handleRegister(e) {
       e.preventDefault();
       const code=document.getElementById('r-code').value.trim(), pin=toEnDigits(document.getElementById('r-pin').value.trim());
