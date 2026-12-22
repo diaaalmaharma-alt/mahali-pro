@@ -1070,13 +1070,35 @@
         </div>
       `;
     }
-    function handleAddExpense(e) {
-      e.preventDefault(); const store=getStore(); if(!store) return;
-      const desc=document.getElementById('e-desc').value.trim(), amount=parseFloat(document.getElementById('e-amt').value)||0;
-      if(!desc||amount<=0) return;
-      store.expenses.unshift({ id:'exp-'+Date.now(), desc, amount, date:new Date().toISOString().split('T')[0] });
-      saveState(); render();
+   async function handleAddExpense(e) {
+  e.preventDefault();
+  const store = getStore();
+  if (!store) return;
+  const desc = document.getElementById('e-desc').value.trim();
+  const amount = parseFloat(document.getElementById('e-amt').value) || 0;
+  if (!desc || amount <= 0) return;
+
+  const shopCode = state.session?.storeCode || store.code || '2026';
+  const pin = state.session?.pin || document.getElementById('l-pin')?.value?.trim() || '';
+
+  try {
+    if (pin && typeof createExpenseOnServer === 'function') {
+      await createExpenseOnServer(shopCode, pin, desc, amount, 'general');
+      if (typeof fetchStoreDataFromServer === 'function') {
+        const serverData = await fetchStoreDataFromServer(shopCode, pin);
+        store.expenses = serverData.expenses;
+      }
+    } else {
+      store.expenses.unshift({ id: 'exp-' + Date.now(), desc, amount, date: new Date().toISOString().split('T')[0] });
     }
+    saveState();
+    render();
+    showToast(state.lang === 'ar' ? 'تم حفظ المصروف' : 'Expense saved');
+  } catch (err) {
+    console.error(err);
+    showToast(state.lang === 'ar' ? 'تعذر حفظ المصروف على السيرفر' : 'Failed to save expense', true);
+  }
+}
     function deleteExpense(id) { const s=getStore(); if(s){ s.expenses=s.expenses.filter(x=>x.id!==id); saveState(); render(); } }
 
     /* =========================================================================
