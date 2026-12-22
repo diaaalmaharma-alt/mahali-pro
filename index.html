@@ -1245,16 +1245,40 @@
     function toggleLang() { state.lang=state.lang==='ar'?'en':'ar'; saveState(); render(); }
     function fillDemo(c,p) { document.getElementById('l-code').value=c; document.getElementById('l-pin').value=p; }
     function onRegCountry(code) { const c=getCountry(code); document.getElementById('r-dial').value=c.dial; document.getElementById('r-cur').value=c.currency; }
-    function handleLogin(e) {
-      e.preventDefault();
-      const code=document.getElementById('l-code').value.trim(), pin=toEnDigits(document.getElementById('l-pin').value.trim()), s=state.stores[code];
-      if(!s) return showToast(state.lang==='ar'?'كود المحل غير موجود':'Store not found', true);
-      if(s.status==='suspended') return showToast(state.lang==='ar'?'هذا المحل موقوف':'Store suspended', true);
-      if(pin===s.ownerPin) { state.session={type:'store',storeCode:code,userId:'owner',role:'owner'}; state.activeTab='new-order'; saveState(); render(); return; }
-      const st=s.staff.find(x=>x.pin===pin);
-      if(st) { if(!st.active) return showToast(state.lang==='ar'?'حساب الموظف موقوف':'Staff suspended', true); state.session={type:'store',storeCode:code,userId:st.id,role:st.role}; state.activeTab='new-order'; saveState(); render(); return; }
-      showToast(state.lang==='ar'?'رمز غير صحيح':'Invalid PIN', true);
-    }
+async function handleLogin(e) {
+  e.preventDefault();
+  const code = toEnDigits(document.getElementById('l-code').value).trim();
+  const pin = toEnDigits(document.getElementById('l-pin').value).trim();
+  const client = window.supabaseClient || window.sb || window.supabase;
+  if (!client || typeof client.rpc !== 'function') {
+    showToast(state.lang === 'ar' ? 'تعذر الاتصال بقاعدة البيانات' : 'Database connection unavailable', true);
+    return;
+  }
+  const { data, error } = await client.rpc('verify_store_login', { p_shop_code: code, p_pin: pin });
+  if (error || !data || data.length === 0) {
+    showToast(state.lang === 'ar' ? 'كود المحل أو رمز الدخول غير صحيح' : 'Invalid store code or PIN', true);
+    return;
+  }
+  const session = data[0];
+  if (session.subscription_status !== 'active' && session.subscription_status !== 'trial') {
+    showToast(state.lang === 'ar' ? 'الاشتراك غير مفعل أو منتهي' : 'Subscription inactive or expired', true);
+    return;
+  }
+  state.session = {
+    type: 'store',
+    storeId: session.store_id,
+    storeCode: session.shop_code,
+    storeName: session.store_name,
+    staffId: session.staff_id,
+    staffName: session.staff_name,
+    role: session.staff_role,
+    subscriptionStatus: session.subscription_status,
+    subscriptionEndsAt: session.subscription_ends_at
+  };
+  state.activeTab = 'new-order';
+  saveState();
+  render();
+}
     function handleRegister(e) {
       e.preventDefault();
       const code=document.getElementById('r-code').value.trim(), pin=toEnDigits(document.getElementById('r-pin').value.trim());
