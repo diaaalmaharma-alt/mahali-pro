@@ -963,33 +963,41 @@
             </select>
           </div>
           <div class="space-y-3">
-            ${list.length===0?`<div class="bg-white rounded-2xl p-10 text-center text-xs font-bold text-slate-400 border border-slate-200">${t('noOrders')}</div>`:list.map(o=>{
-              const intl = formatIntlPhone(o.phone, store.dial);
-              return `
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-black">#${o.number}</span><span class="text-sm font-black">${esc(o.customerName)}</span><span class="text-xs font-bold text-slate-500" dir="ltr">${esc(store.dial)} ${esc(o.phone)}</span></div>
-                    <div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-slate-100">${getPayMethodLbl(o.paymentMethod)}</span><span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-50 text-emerald-700">${getStatusLbl(o.status)}</span></div>
-                  </div>
-                  <div class="text-xs text-slate-600 font-semibold bg-slate-50 p-2.5 rounded-xl space-y-1">${o.items.map(it=>`<div class="flex justify-between"><span>• ${esc(it.label)}</span><span class="font-bold">${Number(it.price).toFixed(2)} ${esc(store.currency)}</span></div>`).join('')}${o.notes?`<div class="text-amber-700 pt-1 border-t border-slate-200">${esc(o.notes)}</div>`:''}</div>
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-sm font-black text-emerald-700">${t('total')}: ${Number(o.total).toFixed(2)} ${esc(store.currency)} <span class="text-[11px] font-bold text-slate-500">(${getPayStatusLbl(o.paymentStatus)})</span></div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <select onchange="updateOrderStatus('${o.id}',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white">
-                        <option value="new" ${o.status==='new'?'selected':''}>${t('statusNew')}</option>
-                        <option value="progress" ${o.status==='progress'?'selected':''}>${t('statusProgress')}</option>
-                        <option value="ready" ${o.status==='ready'?'selected':''}>${t('statusReady')}</option>
-                        <option value="delivered" ${o.status==='delivered'?'selected':''}>${t('statusDelivered')}</option>
-                      </select>
-                      <a href="tel:+${intl}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold"><i class="fa-solid fa-phone"></i></a>
-                      <a href="${buildOrderWaUrl(store,o,'receive')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplReceive')}</a>
-                      <a href="${buildOrderWaUrl(store,o,'ready')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-blue-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplReady')}</a>
-                      <a href="${buildOrderWaUrl(store,o,'deliver')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-teal-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplDeliver')}</a>
-                      ${canDel?`<button onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>`:''}
-                    </div>
-                  </div>
-                </div>`;
-            }).join('')}
+           ${list.length===0?`<div class="bg-white rounded-2xl p-10 text-center text-xs font-bold text-slate-400 border border-slate-200">${t('noOrders')}</div>`:list.map(o=>{
+  const intl = formatIntlPhone(o.phone, store.dial);
+  const total = Number(o.total ?? o.amount ?? 0);
+  const rawPaid = o.paidAmount ?? o.paid ?? o.deposit ?? o.partialAmount ?? o.amountPaid;
+  const isPartial = o.paymentStatus === 'partial' || o.payStatus === 'partial' || (rawPaid !== undefined && Number(rawPaid) > 0 && Number(rawPaid) < total);
+  const paid = rawPaid !== undefined ? Number(rawPaid) : (o.paymentStatus === 'paid' ? total : 0);
+  const remaining = Math.max(0, total - paid);
+  return `
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-black">#${o.number}</span><span class="text-sm font-black">${esc(o.customerName)}</span><span class="text-xs font-bold text-slate-500" dir="ltr">${esc(store.dial)} ${esc(o.phone)}</span></div>
+        <div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-slate-100">${getPayMethodLbl(o.paymentMethod)}</span><span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-50 text-emerald-700">${getStatusLbl(o.status)}</span></div>
+      </div>
+      <div class="text-xs text-slate-600 font-semibold bg-slate-50 p-2.5 rounded-xl space-y-1">${o.items.map(it=>`<div class="flex justify-between"><span>• ${esc(it.label)}</span><span class="font-bold">${Number(it.price).toFixed(2)} ${esc(store.currency)}</span></div>`).join('')}${o.notes?`<div class="text-amber-700 pt-1 border-t border-slate-200">${esc(o.notes)}</div>`:''}</div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-sm font-black text-emerald-700 space-y-0.5">
+          <div>${t('total')}: ${total.toFixed(2)} ${esc(store.currency)} <span class="text-[11px] font-bold text-slate-500">(${getPayStatusLbl(o.paymentStatus)})</span></div>
+          ${isPartial ? `<div class="text-[11px] font-extrabold text-amber-700">واصل: ${paid.toFixed(2)} ${esc(store.currency)} • متبقي: ${remaining.toFixed(2)} ${esc(store.currency)}</div>` : ''}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select onchange="updateOrderStatus('${o.id}',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white">
+            <option value="new" ${o.status==='new'?'selected':''}>${t('statusNew')}</option>
+            <option value="progress" ${o.status==='progress'?'selected':''}>${t('statusProgress')}</option>
+            <option value="ready" ${o.status==='ready'?'selected':''}>${t('statusReady')}</option>
+            <option value="delivered" ${o.status==='delivered'?'selected':''}>${t('statusDelivered')}</option>
+          </select>
+          <a href="tel:+${intl}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold"><i class="fa-solid fa-phone"></i></a>
+          <a href="${buildOrderWaUrl(store,o,'receive')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplReceive')}</a>
+          <a href="${buildOrderWaUrl(store,o,'ready')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-blue-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplReady')}</a>
+          <a href="${buildOrderWaUrl(store,o,'deliver')}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-teal-600 text-white text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${t('waTplDeliver')}</a>
+          ${canDel?`<button onclick="deleteOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>`:''}
+        </div>
+      </div>
+    </div>`;
+}).join('')}
           </div>
         </div>
       `;
