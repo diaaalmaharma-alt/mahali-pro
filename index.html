@@ -1018,8 +1018,19 @@
       const pOrders = store.orders.filter(o => isInPeriod(o.createdAt, p));
       const pExpenses = store.expenses.filter(e => isInPeriod(e.date, p));
 
-      const sumBy = m => pOrders.filter(o => o.paymentMethod === m).reduce((s, o) => s + Number(o.total || 0), 0);
-      const totalRev = pOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+     const collectedOf = (o) => {
+        const total = Number(o.total ?? o.amount ?? 0);
+        const status = String(o.paymentStatus ?? o.payStatus ?? '').toLowerCase();
+        const rawPaid = o.paidAmount ?? o.paid ?? o.deposit ?? o.partialAmount ?? o.amountPaid;
+        if (status === 'unpaid') return 0;
+        if (status === 'partial') return Math.min(total, Math.max(0, Number(rawPaid ?? 0)));
+        if (rawPaid !== undefined && rawPaid !== null && rawPaid !== '') {
+          return Math.min(total, Math.max(0, Number(rawPaid)));
+        }
+        return total;
+      };
+      const sumBy = m => pOrders.filter(o => o.paymentMethod === m).reduce((s, o) => s + collectedOf(o), 0);
+      const totalRev = pOrders.reduce((s, o) => s + collectedOf(o), 0);
       const totalExp = pExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       const net = totalRev - totalExp;
 
