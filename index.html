@@ -1377,8 +1377,8 @@ async function createExpenseOnServer(shopCode, pin, title, amount, category = 'g
   }
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  let isSyncing = false;
-  let saveTimeout = null;
+window.supabaseClient = db;
+window.sb = db;
 
   // 1. دالة قراءة كل بيانات التطبيق الحالية من الذاكرة المحلية
   function getLocalState() {
