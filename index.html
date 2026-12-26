@@ -838,7 +838,7 @@
     const PIN_REGEX = /^\d{3,10}$/;
 
     function sanitizeCurrency(val) {
-      return String(val || '').replace(/[<>&"'`\]/g, '').trim().slice(0, 8);
+      return String(val || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 8);
     }
     function cur() {
       const cfgCur = state.shop && state.shop.pricing_config && state.shop.pricing_config.currency;
