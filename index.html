@@ -84,7 +84,7 @@
           <i data-lucide="sparkles" class="w-7 h-7 text-white"></i>
         </div>
         <h1 class="text-2xl font-black tracking-tight">مَحَلّي برو <span class="text-emerald-400 text-sm font-extrabold">Mahalli Pro</span></h1>
-        <p class="text-xs text-slate-300 mt-1 font-medium">النظام السحابي المتكامل للمغاسل والدراي كلين والسجاد والسيارات</p>
+        <p class="text-xs text-slate-300 mt-1 font-medium">النظام السحابي المتكامل للمغاسل والدراي كلين والسجاد والكنب والسيارات</p>
       </div>
 
       <!-- Auth Mode Switcher -->
@@ -265,24 +265,27 @@
               </div>
             </div>
 
-            <!-- 3 Sections Selector Card -->
+            <!-- 4 Sections Selector Card -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex flex-col gap-2.5">
                 <h2 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
                   <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black">2</span>
                   القسم والخدمات
                 </h2>
 
                 <!-- Section Pills -->
-                <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
+                <div class="grid grid-cols-2 sm:grid-cols-4 bg-slate-100 p-1 rounded-xl gap-1">
                   <button type="button" id="sec-btn-pieces" onclick="selectPosSection('pieces')" class="px-2 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition">
                     👔 القطع والدراي كلين
                   </button>
                   <button type="button" id="sec-btn-carpet" onclick="selectPosSection('carpet')" class="px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
                     🧶 غسيل السجاد
                   </button>
+                  <button type="button" id="sec-btn-sofa" onclick="selectPosSection('sofa')" class="px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                    🛋️ الكنب والمفروشات
+                  </button>
                   <button type="button" id="sec-btn-cars" onclick="selectPosSection('cars')" class="px-2 py-2 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-                    🚗 غسيل ودراي كلين سيارات
+                    🚗 غسيل السيارات
                   </button>
                 </div>
               </div>
@@ -361,37 +364,42 @@
                 </div>
               </div>
 
-              <!-- SECTION C: CAR WASH & CAR DRY CLEAN -->
+              <!-- SECTION C: SOFA & UPHOLSTERY -->
+              <div id="pos-sec-sofa" class="hidden space-y-3.5">
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-3.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-950">🛋️ غسيل وتنظيف الكنب والمفروشات</span>
+                    <span class="text-[11px] font-bold text-amber-800">اختر القطع والمقاعد</span>
+                  </div>
+                  <div id="sofa-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                  <div class="pt-2.5 border-t border-amber-200">
+                    <label class="block text-xs font-extrabold text-amber-950 mb-2">🛡️ توثيق نوع القماش والبقع:</label>
+                    <div id="sofa-conditions-container" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION D: CAR WASH & CAR DRY CLEAN -->
               <div id="pos-sec-cars" class="hidden space-y-3.5">
                 <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-3.5">
-                  
-                  <!-- Car Size Selector -->
                   <div>
                     <label class="block text-xs font-extrabold text-sky-950 mb-1.5">1. حجم السيارة (يُحدث الأسعار تلقائياً):</label>
                     <div class="grid grid-cols-3 gap-2">
-                      <button type="button" onclick="selectCarSize('small')" id="car-sz-small" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-sky-600 bg-sky-600 text-white shadow-xs transition text-center">
-                        🚗 سيارة صغيرة
-                      </button>
-                      <button type="button" onclick="selectCarSize('suv')" id="car-sz-suv" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-200 bg-white text-slate-700 hover:bg-sky-50 transition text-center">
-                        🚙 جيب / SUV
-                      </button>
-                      <button type="button" onclick="selectCarSize('bus')" id="car-sz-bus" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-200 bg-white text-slate-700 hover:bg-sky-50 transition text-center">
-                        🚐 باص / بيك أب
-                      </button>
+                      <button type="button" onclick="selectCarSize('small')" id="car-sz-small" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-sky-600 bg-sky-600 text-white shadow-xs transition text-center">🚗 سيارة صغيرة</button>
+                      <button type="button" onclick="selectCarSize('suv')" id="car-sz-suv" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-200 bg-white text-slate-700 hover:bg-sky-50 transition text-center">🚙 جيب / SUV</button>
+                      <button type="button" onclick="selectCarSize('bus')" id="car-sz-bus" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-200 bg-white text-slate-700 hover:bg-sky-50 transition text-center">🚐 باص / بيك أب</button>
                     </div>
                   </div>
 
-                  <!-- Car Service Type Cards -->
                   <div>
                     <label class="block text-xs font-extrabold text-sky-950 mb-1.5">2. نوع الخدمة المطلوبة:</label>
                     <div id="car-services-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
                   </div>
 
-                  <!-- Car Condition & Detailing Documentation Tags -->
                   <div class="pt-2.5 border-t border-sky-200">
                     <label class="block text-xs font-extrabold text-sky-950 mb-2 flex items-center gap-1.5">
                       <span>🛡️</span>
-                      <span>توثيق حالة السيارة وتفاصيل الدراي كلين (لمنع أي خلاف عند التسليم):</span>
+                      <span>توثيق حالة السيارة وتفاصيل الدراي كلين:</span>
                     </label>
                     <div id="car-conditions-container" class="flex flex-wrap gap-1.5"></div>
                   </div>
@@ -423,13 +431,35 @@
                 <p class="text-xs text-slate-400 font-semibold text-center py-4">اختر القطع أو الخدمة لعرض ملخص الفاتورة</p>
               </div>
 
+              <!-- Discount Controls -->
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 grid grid-cols-12 gap-2 items-center">
+                <span class="col-span-3 text-xs font-extrabold text-slate-700">🏷️ خصم:</span>
+                <select id="pos-discount-type" onchange="updatePosTotals()" class="col-span-5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold">
+                  <option value="amount">مبلغ (<span class="cur-sym">د.أ</span>)</option>
+                  <option value="percent">نسبة (%)</option>
+                </select>
+                <input type="number" id="pos-discount-value" value="0" min="0" step="0.5" oninput="updatePosTotals()"
+                  class="col-span-4 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-black text-center" />
+              </div>
+
               <!-- Grand Total Box -->
               <div class="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between">
                 <div>
                   <span class="text-xs text-slate-400 font-bold block">المبلغ الإجمالي المطلوب</span>
                   <span id="pos-section-badge" class="text-[11px] font-extrabold text-emerald-400">👔 قسم القطع والدراي كلين</span>
+                  <span id="pos-discount-summary" class="block text-[10px] text-amber-300 font-bold">بدون خصم</span>
                 </div>
                 <span id="pos-grand-total" class="text-2xl font-black text-emerald-400">0.00 <span class="cur-sym">د.أ</span></span>
+              </div>
+
+              <!-- Payment Method Selector -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-extrabold text-slate-700">💳 طريقة الدفع:</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="selectPaymentMethod('cash')" id="pm-cash" class="py-2 px-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-950 transition text-center">💵 كاش</button>
+                  <button type="button" onclick="selectPaymentMethod('cliq')" id="pm-cliq" class="py-2 px-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-center">📱 CliQ</button>
+                  <button type="button" onclick="selectPaymentMethod('card')" id="pm-card" class="py-2 px-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-center">💳 بطاقة</button>
+                </div>
               </div>
 
               <!-- Payment Status Selector -->
@@ -471,8 +501,6 @@
 
       <!-- ==================== TAB 2: ORDERS & WHATSAPP REMINDERS ==================== -->
       <section id="panel-orders" class="hidden space-y-4 animate-fade-up">
-        
-        <!-- Search & Filter Controls -->
         <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
           <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
@@ -482,53 +510,36 @@
             </div>
 
             <select id="orders-section-filter" onchange="renderOrders()" class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="all">كل الأقسام (قطع + سجاد + سيارات)</option>
+              <option value="all">كل الأقسام (قطع + سجاد + كنب + سيارات)</option>
               <option value="pieces">👔 القطع والدراي كلين فقط</option>
               <option value="carpet">🧶 السجاد فقط</option>
+              <option value="sofa">🛋️ الكنب والمفروشات فقط</option>
               <option value="cars">🚗 السيارات فقط</option>
             </select>
           </div>
 
-          <!-- Status Pills -->
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="setOrderStatusFilter('all')" data-status="all" class="st-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">
-              الكل (<span id="cnt-all">0</span>)
-            </button>
-            <button type="button" onclick="setOrderStatusFilter('received')" data-status="received" class="st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-              ⏳ قيد التجهيز (<span id="cnt-received">0</span>)
-            </button>
-            <button type="button" onclick="setOrderStatusFilter('ready')" data-status="ready" class="st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-              ✅ جاهز للاستلام (<span id="cnt-ready">0</span>)
-            </button>
-            <button type="button" onclick="setOrderStatusFilter('delivered')" data-status="delivered" class="st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-              🤝 تم التسليم (<span id="cnt-delivered">0</span>)
-            </button>
+            <button type="button" onclick="setOrderStatusFilter('all')" data-status="all" class="st-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">الكل (<span id="cnt-all">0</span>)</button>
+            <button type="button" onclick="setOrderStatusFilter('received')" data-status="received" class="st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⏳ قيد التجهيز (<span id="cnt-received">0</span>)</button>
+            <button type="button" onclick="setOrderStatusFilter('ready')" data-status="ready" class="st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✅ جاهز للاستلام (<span id="cnt-ready">0</span>)</button>
+            <button type="button" onclick="setOrderStatusFilter('delivered')" data-status="delivered" class="st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🤝 تم التسليم (<span id="cnt-delivered">0</span>)</button>
           </div>
         </div>
 
-        <!-- Orders Cards Grid -->
         <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
       <!-- ==================== TAB 3: FINANCIALS & CASH DRAWER ==================== -->
       <section id="panel-finance" class="hidden space-y-5 animate-fade-up">
-        
-        <!-- Restricted Lock Screen (If !can_view_finance) -->
         <div id="finance-locked-view" class="hidden bg-white rounded-3xl p-10 text-center shadow-xs border border-slate-200 max-w-md mx-auto my-8 space-y-3">
           <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mx-auto">🔒</div>
           <h3 class="text-lg font-black text-slate-900">صلاحية مقيدة - للإدارة فقط</h3>
           <p class="text-xs text-slate-500 leading-relaxed">حسابك الحالي لا يملك صلاحية الاطلاع على الصندوق المالي والإيرادات. يرجى تسجيل الدخول برمز الإدارة (PIN).</p>
         </div>
 
-        <!-- Unlocked Finance Dashboard -->
         <div id="finance-unlocked-view" class="space-y-5">
-          
-          <!-- Date Range Filter -->
           <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-              <span>📊</span>
-              <span>التقرير المالي وحركة الصندوق:</span>
-            </span>
+            <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5"><span>📊</span><span>التقرير المالي وحركة الصندوق:</span></span>
             <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
               <button type="button" onclick="setFinancePeriod('today')" id="fin-per-today" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition">اليوم</button>
               <button type="button" onclick="setFinancePeriod('month')" id="fin-per-month" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">هذا الشهر</button>
@@ -536,26 +547,22 @@
             </div>
           </div>
 
-          <!-- 4 Summary KPI Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
-              <span class="text-xs font-bold text-slate-500 block mb-1">الكاش المقبوض 💵</span>
+              <span class="text-xs font-bold text-slate-500 block mb-1">المقبوض 💵</span>
               <span id="fin-kpi-collected" class="text-xl sm:text-2xl font-black text-slate-900 block">0.00 <span class="cur-sym">د.أ</span></span>
               <span class="text-[11px] font-bold text-emerald-600 mt-1 block">المبالغ المحصّلة فعلياً</span>
             </div>
-
             <div class="bg-amber-50 rounded-2xl p-4 shadow-xs border border-amber-200">
               <span class="text-xs font-bold text-amber-900 block mb-1">الذمم غير المحصلة ⏳</span>
               <span id="fin-kpi-unpaid" class="text-xl sm:text-2xl font-black text-amber-950 block">0.00 <span class="cur-sym">د.أ</span></span>
               <span class="text-[11px] font-bold text-amber-700 mt-1 block">باقي عند الزبائن</span>
             </div>
-
             <div class="bg-rose-50 rounded-2xl p-4 shadow-xs border border-rose-200">
               <span class="text-xs font-bold text-rose-900 block mb-1">المصاريف التشغيلية 💸</span>
               <span id="fin-kpi-expenses" class="text-xl sm:text-2xl font-black text-rose-950 block">0.00 <span class="cur-sym">د.أ</span></span>
               <span class="text-[11px] font-bold text-rose-700 mt-1 block">مواد، بنزين، فواتير</span>
             </div>
-
             <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-md">
               <span class="text-xs font-bold text-emerald-100 block mb-1">صافي الصندوق ✨</span>
               <span id="fin-kpi-net" class="text-xl sm:text-2xl font-black block">0.00 <span class="cur-sym">د.أ</span></span>
@@ -563,7 +570,6 @@
             </div>
           </div>
 
-          <!-- Revenue Breakdown by Department -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">توزيع المبيعات حسب القسم</h3>
@@ -571,55 +577,44 @@
             </div>
 
             <div class="space-y-3.5">
-              <!-- Pieces -->
               <div>
                 <div class="flex justify-between text-xs font-extrabold mb-1">
                   <span class="text-slate-800">👔 القطع والدراي كلين (<span id="fin-cnt-pieces">0</span> طلب)</span>
                   <span id="fin-rev-pieces" class="text-emerald-700">0.00 <span class="cur-sym">د.أ</span> (0%)</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div id="fin-bar-pieces" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="fin-bar-pieces" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
               </div>
-
-              <!-- Carpet -->
               <div>
                 <div class="flex justify-between text-xs font-extrabold mb-1">
                   <span class="text-slate-800">🧶 غسيل السجاد (<span id="fin-cnt-carpet">0</span> طلب)</span>
                   <span id="fin-rev-carpet" class="text-teal-700">0.00 <span class="cur-sym">د.أ</span> (0%)</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div id="fin-bar-carpet" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="fin-bar-carpet" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
               </div>
-
-              <!-- Cars -->
+              <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                  <span class="text-slate-800">🛋️ الكنب والمفروشات (<span id="fin-cnt-sofa">0</span> طلب)</span>
+                  <span id="fin-rev-sofa" class="text-amber-700">0.00 <span class="cur-sym">د.أ</span> (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="fin-bar-sofa" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+              </div>
               <div>
                 <div class="flex justify-between text-xs font-extrabold mb-1">
                   <span class="text-slate-800">🚗 غسيل ودراي كلين السيارات (<span id="fin-cnt-cars">0</span> طلب)</span>
                   <span id="fin-rev-cars" class="text-sky-700">0.00 <span class="cur-sym">د.أ</span> (0%)</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div id="fin-bar-cars" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="fin-bar-cars" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
               </div>
             </div>
           </div>
 
-          <!-- Daily Expenses Manager -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-3 h-fit">
-              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                <span>💸</span>
-                <span>تسجيل مصروف جديد</span>
-              </h3>
-
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2"><span>💸</span><span>تسجيل مصروف جديد</span></h3>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">بيان المصروف *</label>
-                <input type="text" id="exp-title" placeholder="مثال: شامبو سجاد ومعطر سيارات"
-                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="text" id="exp-title" placeholder="مثال: شامبو سجاد ومعطر سيارات" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-500" />
               </div>
-
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">التصنيف</label>
@@ -633,14 +628,10 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ (<span class="cur-sym">د.أ</span>) *</label>
-                  <input type="number" id="exp-amount" placeholder="0.00" step="0.25" min="0.25"
-                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-black text-center focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                  <input type="number" id="exp-amount" placeholder="0.00" step="0.25" min="0.25" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-black text-center focus:outline-none focus:ring-2 focus:ring-rose-500" />
                 </div>
               </div>
-
-              <button type="button" onclick="handleAddExpense()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 rounded-xl text-xs shadow-xs transition">
-                + خصم المصروف من الصندوق
-              </button>
+              <button type="button" onclick="handleAddExpense()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 rounded-xl text-xs shadow-xs transition">+ خصم المصروف من الصندوق</button>
             </div>
 
             <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-3">
@@ -653,26 +644,18 @@
 
       <!-- ==================== TAB 4: SETTINGS, PRICING & MULTI-DEVICE STAFF ==================== -->
       <section id="panel-settings" class="hidden space-y-5 animate-fade-up">
-        
-        <!-- Shop Access & Install PWA Card -->
         <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
-            <span class="text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-              📱 تشغيل على أجهزة الموظفين والسائقين مجاناً
-            </span>
+            <span class="text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">📱 تشغيل على أجهزة الموظفين والسائقين مجاناً</span>
             <h3 id="set-card-shop-name" class="text-lg font-black pt-1">مغسلة ودراي كلين النصار</h3>
             <p class="text-xs text-slate-300 leading-relaxed">
-              لتثبيت التطبيق على تلفون أي موظف: افتح هذا الرابط من متصفح الموبايل واضغط <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>، ثم أدخل كود المحل <strong id="set-card-shop-code" class="text-emerald-400">1001</strong> والرمز الخاص بالموظف.
+              لتثبيت التطبيق على تلفون أي موظف: افتح هذا الرابط من متصفح الموبايل واضغط <strong>«إضافة إلى الشاشة الرئيسية»</strong>، ثم أدخل كود المحل <strong id="set-card-shop-code" class="text-emerald-400">1001</strong> والرمز الخاص بالموظف.
             </p>
           </div>
-          <button type="button" onclick="copyShopInviteText()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-3 rounded-xl text-xs shrink-0 shadow-sm transition">
-            📋 نسخ بيانات الدخول للموظفين
-          </button>
+          <button type="button" onclick="copyShopInviteText()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-3 rounded-xl text-xs shrink-0 shadow-sm transition">📋 نسخ بيانات الدخول للموظفين</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          
-          <!-- Dynamic Pricing Editor (7 Cols) -->
           <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -682,15 +665,13 @@
               <span id="pricing-lock-badge" class="hidden text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">🔒 للعرض فقط</span>
             </div>
 
-            <!-- Shop Currency -->
             <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="set-currency-select" class="text-xs font-extrabold text-amber-950">💱 عملة المحل:</label>
                 <span class="text-[11px] font-bold text-amber-800">العملة الحالية: <strong id="set-currency-current" class="font-black">د.أ</strong></span>
               </div>
               <div class="flex flex-col sm:flex-row gap-2">
-                <select id="set-currency-select" onchange="onCurrencySelectChange()"
-                  class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:bg-slate-100">
+                <select id="set-currency-select" onchange="onCurrencySelectChange()" class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:bg-slate-100">
                   <option value="د.أ">د.أ — دينار أردني</option>
                   <option value="ر.س">ر.س — ريال سعودي</option>
                   <option value="د.إ">د.إ — درهم إماراتي</option>
@@ -699,20 +680,15 @@
                   <option value="$">$ — دولار أمريكي</option>
                   <option value="__custom">✏️ رمز عملة مخصص...</option>
                 </select>
-                <input type="text" id="set-currency-custom" maxlength="8" placeholder="مثال: ر.ق أو €"
-                  class="hidden sm:w-36 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-black text-center focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:bg-slate-100" />
+                <input type="text" id="set-currency-custom" maxlength="8" placeholder="مثال: ر.ق أو €" class="hidden sm:w-36 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-black text-center focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:bg-slate-100" />
               </div>
-              <p class="text-[11px] font-semibold text-amber-800">تظهر هذه العملة في الأسعار والفواتير والطلبات والصندوق ورسائل الواتساب.</p>
             </div>
 
-            <!-- Carpet Rate -->
             <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 flex items-center justify-between">
               <label class="text-xs font-extrabold text-teal-950">🧶 سعر غسيل السجاد (<span class="cur-sym">د.أ</span> / م²):</label>
-              <input type="number" id="set-carpet-sqm-price" step="0.05" min="0.1"
-                class="w-24 bg-white border border-teal-300 rounded-xl px-3 py-2 text-sm font-black text-center disabled:bg-slate-100" />
+              <input type="number" id="set-carpet-sqm-price" step="0.05" min="0.1" class="w-24 bg-white border border-teal-300 rounded-xl px-3 py-2 text-sm font-black text-center disabled:bg-slate-100" />
             </div>
 
-            <!-- Cars Pricing Matrix -->
             <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-2.5">
               <span class="block text-xs font-extrabold text-sky-950">🚗 أسعار السيارات حسب الحجم (<span class="cur-sym">د.أ</span>):</span>
               <div class="overflow-x-auto">
@@ -749,12 +725,9 @@
               </div>
             </div>
 
-            <!-- Dry Clean Pieces List -->
             <div class="space-y-2">
               <span class="block text-xs font-extrabold text-slate-800">👔 أسعار القطع والدراي كلين (<span class="cur-sym">د.أ</span>):</span>
               <div id="settings-pieces-list" class="space-y-2"></div>
-
-              <!-- Add New Piece Item -->
               <div id="add-new-piece-box" class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 space-y-2 mt-1">
                 <span class="block text-[11px] font-extrabold text-slate-700">➕ إضافة صنف / خدمة جديدة لمحلك:</span>
                 <div class="flex gap-2">
@@ -765,25 +738,25 @@
               </div>
             </div>
 
-            <button type="button" id="save-pricing-btn" onclick="savePricingConfigToSupabase()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-xs shadow-sm transition">
-              💾 حفظ كافة تعديلات الأسعار في السحابة
-            </button>
+            <div class="space-y-2">
+              <span class="block text-xs font-extrabold text-amber-900">🛋️ أسعار الكنب والمفروشات (<span class="cur-sym">د.أ</span>):</span>
+              <div id="settings-sofa-list" class="space-y-2"></div>
+            </div>
+
+            <button type="button" id="save-pricing-btn" onclick="savePricingConfigToSupabase()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-xs shadow-sm transition">💾 حفظ كافة تعديلات الأسعار في السحابة</button>
           </div>
 
-          <!-- Multi-Device Staff & Permissions Manager (5 Cols) -->
           <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-4 h-fit">
             <div class="border-b border-slate-100 pb-3">
               <h3 class="font-extrabold text-slate-900 text-base">👥 الموظفون والسائقون والصلاحيات</h3>
               <p class="text-xs text-slate-500">أضف حساباً برمز PIN سري مستقل لكل موظف أو سائق (من 3 إلى 10 أرقام)</p>
             </div>
 
-            <!-- Add Staff Form (Owner Only) -->
             <div id="add-staff-form-box" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
               <div class="grid grid-cols-2 gap-2">
                 <input type="text" id="stf-name" placeholder="اسم الموظف / السائق *" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
                 <input type="text" id="stf-pin" maxlength="10" inputmode="numeric" placeholder="رمز PIN السري *" title="من 3 إلى 10 أرقام" dir="ltr" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-black text-center" />
               </div>
-
               <div class="grid grid-cols-2 gap-2">
                 <input type="tel" id="stf-phone" placeholder="رقم الموبايل" dir="ltr" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-left" />
                 <select id="stf-role" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
@@ -792,72 +765,37 @@
                   <option value="manager">مشرف فرع</option>
                 </select>
               </div>
-
               <div class="space-y-1.5 pt-1 text-xs font-bold text-slate-700">
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" id="stf-perm-finance" class="rounded text-emerald-600 w-4 h-4" />
-                  <span>السماح برؤية المالية والصندوق</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" id="stf-perm-prices" class="rounded text-emerald-600 w-4 h-4" />
-                  <span>السماح بتعديل لائحة الأسعار</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" id="stf-perm-delete" class="rounded text-emerald-600 w-4 h-4" />
-                  <span>السماح بحذف الطلبات</span>
-                </label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="stf-perm-finance" class="rounded text-emerald-600 w-4 h-4" /><span>السماح برؤية المالية والصندوق</span></label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="stf-perm-prices" class="rounded text-emerald-600 w-4 h-4" /><span>السماح بتعديل لائحة الأسعار</span></label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="stf-perm-delete" class="rounded text-emerald-600 w-4 h-4" /><span>السماح بحذف الطلبات</span></label>
               </div>
-
-              <button type="button" onclick="handleAddStaffMember()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 rounded-xl text-xs transition">
-                + إضافة موظف جديد
-              </button>
+              <button type="button" onclick="handleAddStaffMember()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 rounded-xl text-xs transition">+ إضافة موظف جديد</button>
             </div>
 
-            <!-- Staff List -->
             <div id="staff-list-container" class="space-y-2.5"></div>
           </div>
-
         </div>
       </section>
-
     </main>
 
     <!-- MOBILE BOTTOM NAVIGATION BAR -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 flex items-center justify-around py-2 px-1 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
-      <button onclick="switchMainTab('pos')" id="mtab-pos" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-emerald-600">
-        <span class="text-lg leading-none">➕</span>
-        <span class="text-[10px] font-extrabold">طلب جديد</span>
-      </button>
-
-      <button onclick="switchMainTab('orders')" id="mtab-orders" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-slate-500 relative">
-        <div class="relative">
-          <span class="text-lg leading-none">📋</span>
-          <span id="mbadge-orders" class="absolute -top-1.5 -left-3 bg-amber-500 text-slate-950 text-[9px] font-black px-1.5 rounded-full">0</span>
-        </div>
-        <span class="text-[10px] font-bold">الطلبات</span>
-      </button>
-
-      <button onclick="switchMainTab('finance')" id="mtab-finance" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-slate-500">
-        <span class="text-lg leading-none">💰</span>
-        <span class="text-[10px] font-bold">المالية</span>
-      </button>
-
-      <button onclick="switchMainTab('settings')" id="mtab-settings" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-slate-500">
-        <span class="text-lg leading-none">⚙️</span>
-        <span class="text-[10px] font-bold">الإعدادات</span>
-      </button>
+      <button onclick="switchMainTab('pos')" id="mtab-pos" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-emerald-600"><span class="text-lg leading-none">➕</span><span class="text-[10px] font-extrabold">طلب جديد</span></button>
+      <button onclick="switchMainTab('orders')" id="mtab-orders" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-slate-500 relative"><div class="relative"><span class="text-lg leading-none">📋</span><span id="mbadge-orders" class="absolute -top-1.5 -left-3 bg-amber-500 text-slate-950 text-[9px] font-black px-1.5 rounded-full">0</span></div><span class="text-[10px] font-bold">الطلبات</span></button>
+      <button onclick="switchMainTab('finance')" id="mtab-finance" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-slate-500"><span class="text-lg leading-none">💰</span><span class="text-[10px] font-bold">المالية</span></button>
+      <button onclick="switchMainTab('settings')" id="mtab-settings" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-slate-500"><span class="text-lg leading-none">⚙️</span><span class="text-[10px] font-bold">الإعدادات</span></button>
     </nav>
   </div>
 
   <script>
     // ==================== SUPABASE CONFIGURATION ====================
-  const SUPABASE_URL = "https://wuxsrnbvzizmcpvbwcoc.supabase.co";
+    const SUPABASE_URL = "https://wuxsrnbvzizmcpvbwcoc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_vF5Jhx5SSC1N9yseVxmG0A_RjA6t88S";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const SESSION_STORAGE_KEY = "mahalli_pro_session_v1";
 
-    // ==================== APPLICATION STATE ====================
     let state = {
       shop: null,
       staff: null,
@@ -866,80 +804,58 @@
       expenses: [],
       realtimeChannel: null,
 
-      // POS State
-      posSection: 'pieces', // 'pieces' | 'carpet' | 'cars'
-      pieceCart: {}, // { pieceId: qty }
+      posSection: 'pieces', // 'pieces' | 'carpet' | 'sofa' | 'cars'
+      pieceCart: {},
+      sofaCart: {},
+      sofaConditions: [],
       carpetSqm: 12,
-      carpetDims: { length: 3, width: 4 }, // null when the area was typed directly
-      carpetItems: [], // [{ length, width, sqm }]
-      carSize: 'small', // 'small' | 'suv' | 'bus'
-      carService: 'wash', // 'wash' | 'vip' | 'dryclean'
+      carpetDims: { length: 3, width: 4 },
+      carpetItems: [],
+      carSize: 'small',
+      carService: 'wash',
       carConditions: [],
+      paymentMethod: 'cash', // 'cash' | 'cliq' | 'card'
       posPaymentStatus: 'unpaid', // 'unpaid' | 'paid' | 'partial'
 
-      // Orders Filter State
       orderStatusFilter: 'all',
-
-      // Finance Filter State
-      financePeriod: 'today' // 'today' | 'month' | 'all'
+      financePeriod: 'today'
     };
 
-    const CAR_SIZE_LABELS = {
-      small: 'سيارة صغيرة',
-      suv: 'جيب / SUV',
-      bus: 'باص / بيك أب'
-    };
-
-    const CAR_SERVICE_LABELS = {
-      wash: 'غسيل عادي',
-      vip: 'غسيل VIP وبخار',
-      dryclean: '✨ دراي كلين داخلي كامل'
-    };
+    const CAR_SIZE_LABELS = { small: 'سيارة صغيرة', suv: 'جيب / SUV', bus: 'باص / بيك أب' };
+    const CAR_SERVICE_LABELS = { wash: 'غسيل عادي', vip: 'غسيل VIP وبخار', dryclean: '✨ دراي كلين داخلي كامل' };
+    const PAY_METHOD_LABELS = { cash: 'كاش', cliq: 'CliQ', card: 'بطاقة' };
 
     const CAR_CONDITION_TAGS = [
-      'كراسي مخمل',
-      'كراسي جلد',
-      'فك كراسي',
-      'تنظيف سقف',
-      'تلميع أضوية',
-      'إزالة بقع صعبة',
-      'تعطير وبخار',
-      'خدوش سابقة موثقة'
+      'كراسي مخمل', 'كراسي جلد', 'فك كراسي', 'تنظيف سقف',
+      'تلميع أضوية', 'إزالة بقع صعبة', 'تعطير وبخار', 'خدوش سابقة موثقة'
+    ];
+    const SOFA_CONDITION_TAGS = [
+      'قماش كتان', 'مخمل', 'جلد', 'بقع قهوة/طعام', 'تعقيم بالبخار', 'إزالة روائح'
     ];
 
-    // ==================== CURRENCY & SAFE-TEXT HELPERS ====================
     const DEFAULT_CURRENCY = 'د.أ';
     const CURRENCY_PRESETS = ['د.أ', 'ر.س', 'د.إ', 'د.ك', 'ج.م', '$'];
     const PIN_REGEX = /^\d{3,10}$/;
 
     function sanitizeCurrency(val) {
-      return String(val || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 8);
+      return String(val || '').replace(/[<>&"'`\]/g, '').trim().slice(0, 8);
     }
-
-    // Returns the currency symbol saved for the current shop
     function cur() {
       const cfgCur = state.shop && state.shop.pricing_config && state.shop.pricing_config.currency;
       return sanitizeCurrency(cfgCur) || DEFAULT_CURRENCY;
     }
-
     function escapeHtml(str) {
       return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
     function applyCurrencyLabels() {
       const sym = cur();
       document.querySelectorAll('.cur-sym').forEach(el => { el.textContent = sym; });
     }
 
-    // ==================== INITIALIZATION ====================
     window.onload = async function () {
       if (window.lucide) lucide.createIcons();
-
       const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
       if (savedSession) {
         try {
@@ -948,9 +864,7 @@
             await restoreSession(parsed.shopId, parsed.staffId);
             return;
           }
-        } catch (e) {
-          localStorage.removeItem(SESSION_STORAGE_KEY);
-        }
+        } catch (e) { localStorage.removeItem(SESSION_STORAGE_KEY); }
       }
       showAuthScreen();
     };
@@ -965,72 +879,33 @@
       const regBtn = document.getElementById('auth-tab-register');
       const loginForm = document.getElementById('login-form');
       const regForm = document.getElementById('register-form');
-
       if (tab === 'login') {
         loginBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs transition';
         regBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-900 transition';
-        loginForm.classList.remove('hidden');
-        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden'); regForm.classList.add('hidden');
       } else {
         regBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs transition';
         loginBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-900 transition';
-        regForm.classList.remove('hidden');
-        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden'); loginForm.classList.add('hidden');
       }
     }
 
-    // ==================== AUTHENTICATION & SAAS ONBOARDING ====================
     async function handleShopLogin(e) {
       e.preventDefault();
       const shopCode = document.getElementById('login-shop-code').value.trim();
       const pinCode = document.getElementById('login-pin-code').value.trim();
       const btn = document.getElementById('login-submit-btn');
-
-      if (!shopCode || !pinCode) {
-        showToast('يرجى إدخال كود المحل والرمز الشخصي', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = '<span>جاري التحقق السحابي...</span>';
-
+      btn.disabled = true; btn.innerHTML = '<span>جاري التحقق السحابي...</span>';
       try {
-        const { data: shopData, error: shopErr } = await supabaseClient
-          .from('shops')
-          .select('*')
-          .eq('shop_code', shopCode)
-          .single();
-
-        if (shopErr || !shopData) {
-          showToast('كود المحل غير موجود! تأكد من الكود (مثال: 1001)', 'error');
-          return;
-        }
-
-        const { data: staffData, error: staffErr } = await supabaseClient
-          .from('shop_staff')
-          .select('*')
-          .eq('shop_id', shopData.id)
-          .eq('pin_code', pinCode)
-          .eq('is_active', true)
-          .single();
-
-        if (staffErr || !staffData) {
-          showToast('رمز PIN غير صحيح أو الحساب موقوف 🔒', 'error');
-          return;
-        }
-
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
-          shopId: shopData.id,
-          staffId: staffData.id
-        }));
-
+        const { data: shopData, error: shopErr } = await supabaseClient.from('shops').select('*').eq('shop_code', shopCode).single();
+        if (shopErr || !shopData) { showToast('كود المحل غير موجود!', 'error'); return; }
+        const { data: staffData, error: staffErr } = await supabaseClient.from('shop_staff').select('*').eq('shop_id', shopData.id).eq('pin_code', pinCode).eq('is_active', true).single();
+        if (staffErr || !staffData) { showToast('رمز PIN غير صحيح أو الحساب موقوف 🔒', 'error'); return; }
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ shopId: shopData.id, staffId: staffData.id }));
         await enterWorkspace(shopData, staffData);
         showToast(`أهلاً بك ${staffData.name} في ${shopData.name} ✨`, 'success');
-      } catch (err) {
-        showToast('حدث خطأ في الاتصال بالسحابة', 'error');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>دخول إلى لوحة المحل</span>';
+        btn.disabled = false; btn.innerHTML = '<span>دخول إلى لوحة المحل</span>';
       }
     }
 
@@ -1043,65 +918,20 @@
       const shopCode = document.getElementById('reg-shop-code').value.trim();
       const ownerPin = document.getElementById('reg-owner-pin').value.trim();
       const btn = document.getElementById('reg-submit-btn');
-
-      if (!PIN_REGEX.test(ownerPin)) {
-        showToast('رمز PIN السري يجب أن يتكون من أرقام فقط (من 3 إلى 10 أرقام)', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'جاري إنشاء المحل في قاعدة البيانات...';
-
+      if (!PIN_REGEX.test(ownerPin)) { showToast('رمز PIN يجب أن يكون من 3 إلى 10 أرقام', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'جاري إنشاء المحل...';
       try {
-        const { data: newShop, error: shopErr } = await supabaseClient
-          .from('shops')
-          .insert([{
-            shop_code: shopCode,
-            name: shopName,
-            owner_name: ownerName,
-            phone: phone,
-            city: city,
-            plan_status: 'active'
-          }])
-          .select()
-          .single();
-
-        if (shopErr) {
-          showToast(shopErr.code === '23505' ? 'كود المحل مستخدم مسبقاً، اختر كوداً آخر' : 'تعذر إنشاء المحل: ' + shopErr.message, 'error');
-          return;
-        }
-
-        const { data: newOwner, error: staffErr } = await supabaseClient
-          .from('shop_staff')
-          .insert([{
-            shop_id: newShop.id,
-            name: ownerName + ' (الإدارة)',
-            phone: phone,
-            pin_code: ownerPin,
-            role: 'owner',
-            can_view_finance: true,
-            can_edit_prices: true,
-            can_delete_orders: true,
-            is_active: true
-          }])
-          .select()
-          .single();
-
-        if (staffErr) {
-          showToast('تم إنشاء المحل ولكن تعذر إنشاء حساب المدير', 'error');
-          return;
-        }
-
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
-          shopId: newShop.id,
-          staffId: newOwner.id
-        }));
-
+        const { data: newShop, error: shopErr } = await supabaseClient.from('shops').insert([{ shop_code: shopCode, name: shopName, owner_name: ownerName, phone, city, plan_status: 'active' }]).select().single();
+        if (shopErr) { showToast(shopErr.code === '23505' ? 'كود المحل مستخدم مسبقاً' : shopErr.message, 'error'); return; }
+        const { data: newOwner, error: staffErr } = await supabaseClient.from('shop_staff').insert([{
+          shop_id: newShop.id, name: ownerName + ' (الإدارة)', phone, pin_code: ownerPin, role: 'owner',
+          can_view_finance: true, can_edit_prices: true, can_delete_orders: true, is_active: true
+        }]).select().single();
+        if (staffErr) { showToast('تعذر إنشاء حساب المدير', 'error'); return; }
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ shopId: newShop.id, staffId: newOwner.id }));
         await enterWorkspace(newShop, newOwner);
-        showToast(`مبارك! تم تفعيل "${newShop.name}" بنجاح 🎉`, 'success');
       } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ إنشاء حساب المحل وبدء العمل فوراً';
+        btn.disabled = false; btn.textContent = '✨ إنشاء حساب المحل وبدء العمل فوراً';
       }
     }
 
@@ -1110,42 +940,25 @@
         supabaseClient.from('shops').select('*').eq('id', shopId).single(),
         supabaseClient.from('shop_staff').select('*').eq('id', staffId).eq('is_active', true).single()
       ]);
-
-      if (shopData && staffData) {
-        await enterWorkspace(shopData, staffData);
-      } else {
-        localStorage.removeItem(SESSION_STORAGE_KEY);
-        showAuthScreen();
-      }
+      if (shopData && staffData) await enterWorkspace(shopData, staffData);
+      else { localStorage.removeItem(SESSION_STORAGE_KEY); showAuthScreen(); }
     }
 
     function logoutSession() {
-      if (state.realtimeChannel) {
-        supabaseClient.removeChannel(state.realtimeChannel);
-        state.realtimeChannel = null;
-      }
+      if (state.realtimeChannel) { supabaseClient.removeChannel(state.realtimeChannel); state.realtimeChannel = null; }
       localStorage.removeItem(SESSION_STORAGE_KEY);
-      state.shop = null;
-      state.staff = null;
+      state.shop = null; state.staff = null;
       showAuthScreen();
-      showToast('تم تسجيل الخروج بنجاح', 'success');
     }
 
-    // ==================== WORKSPACE BOOTSTRAP & REALTIME SYNC ====================
     async function enterWorkspace(shop, staff) {
-      state.shop = shop;
-      state.staff = staff;
-
+      state.shop = shop; state.staff = staff;
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
-
       updateHeaderInfo();
       await fetchAllShopData();
       setupRealtimeSubscription();
-      initPosUI();
-      renderOrders();
-      renderFinance();
-      renderSettings();
+      initPosUI(); renderOrders(); renderFinance(); renderSettings();
     }
 
     function updateHeaderInfo() {
@@ -1163,90 +976,41 @@
         supabaseClient.from('expenses').select('*').eq('shop_id', shopId).order('created_at', { ascending: false }),
         supabaseClient.from('shop_staff').select('*').eq('shop_id', shopId).order('created_at', { ascending: true })
       ]);
-
       if (ordersRes.data) state.orders = ordersRes.data;
       if (expensesRes.data) state.expenses = expensesRes.data;
       if (staffRes.data) state.allStaff = staffRes.data;
-
       updateOrdersBadges();
     }
 
     function setupRealtimeSubscription() {
-      if (state.realtimeChannel) {
-        supabaseClient.removeChannel(state.realtimeChannel);
-      }
+      if (state.realtimeChannel) supabaseClient.removeChannel(state.realtimeChannel);
       const shopId = state.shop.id;
-
       state.realtimeChannel = supabaseClient
         .channel(`shop-live-${shopId}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `shop_id=eq.${shopId}` }, async () => {
           const { data } = await supabaseClient.from('orders').select('*').eq('shop_id', shopId).order('created_at', { ascending: false });
-          if (data) {
-            state.orders = data;
-            updateOrdersBadges();
-            renderOrders();
-            renderFinance();
-          }
+          if (data) { state.orders = data; updateOrdersBadges(); renderOrders(); renderFinance(); }
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter: `shop_id=eq.${shopId}` }, async () => {
           const { data } = await supabaseClient.from('expenses').select('*').eq('shop_id', shopId).order('created_at', { ascending: false });
-          if (data) {
-            state.expenses = data;
-            renderFinance();
-          }
+          if (data) { state.expenses = data; renderFinance(); }
         })
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shops', filter: `id=eq.${shopId}` }, (payload) => {
-          if (payload.new) {
-            state.shop = payload.new;
-            updateHeaderInfo();
-            initPosUI();
-            renderSettings();
-            showToast('تم تحديث إعدادات وأسعار المحل لحظياً 🔄', 'success');
-          }
-        })
-        .subscribe((status) => {
-          const dot = document.getElementById('sync-dot');
-          const lbl = document.getElementById('sync-label');
-          if (status === 'SUBSCRIBED') {
-            dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
-            lbl.textContent = 'متصل سحابياً • مزامنة لحظية';
-            lbl.className = 'text-[10px] sm:text-[11px] text-emerald-300 font-semibold truncate';
-          }
-        });
+        .subscribe();
     }
 
-    // ==================== MAIN NAVIGATION ====================
     function switchMainTab(tab) {
       ['pos', 'orders', 'finance', 'settings'].forEach(t => {
-        document.getElementById('panel-' + t).classList.add('hidden');
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
         const dBtn = document.getElementById('dtab-' + t);
-        if (dBtn) {
-          dBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white';
-        }
+        if (dBtn) dBtn.className = t === tab ? 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-xs' : 'px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white';
         const mBtn = document.getElementById('mtab-' + t);
-        if (mBtn) {
-          mBtn.classList.remove('text-emerald-600');
-          mBtn.classList.add('text-slate-500');
-        }
+        if (mBtn) { mBtn.classList.toggle('text-emerald-600', t === tab); mBtn.classList.toggle('text-slate-500', t !== tab); }
       });
-
-      document.getElementById('panel-' + tab).classList.remove('hidden');
-      const activeD = document.getElementById('dtab-' + tab);
-      if (activeD) {
-        activeD.className = 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-xs';
-      }
-      const activeM = document.getElementById('mtab-' + tab);
-      if (activeM) {
-        activeM.classList.add('text-emerald-600');
-        activeM.classList.remove('text-slate-500');
-      }
-
       if (tab === 'orders') renderOrders();
       if (tab === 'finance') renderFinance();
       if (tab === 'settings') renderSettings();
     }
 
-    // ==================== TAB 1: NEW ORDER POS LOGIC ====================
     function getPricingConfig() {
       const def = {
         pieces: [
@@ -1258,6 +1022,12 @@
           { id: 'blanket', name: 'حرام / لحاف', price: 4.0 },
           { id: 'curtain', name: 'برادي (للمتر)', price: 1.5 }
         ],
+        sofa: [
+          { id: 'seat_1', name: 'مقعد كنب فردي', price: 4.0 },
+          { id: 'seat_3', name: 'كنبة 3 مقاعد', price: 11.0 },
+          { id: 'corner', name: 'كنب زاوية (L)', price: 18.0 },
+          { id: 'pillow', name: 'خداديات (قطعة)', price: 1.5 }
+        ],
         carpet_price_per_sqm: 1.25,
         cars: {
           small: { wash: 4.0, vip: 7.0, dryclean: 25.0 },
@@ -1266,9 +1036,9 @@
         }
       };
       const saved = (state.shop && state.shop.pricing_config) ? state.shop.pricing_config : {};
-      // Deep copy so edits never mutate the stored config until they are saved
       const merged = JSON.parse(JSON.stringify({ ...def, ...saved }));
       if (!Array.isArray(merged.pieces)) merged.pieces = def.pieces;
+      if (!Array.isArray(merged.sofa)) merged.sofa = def.sofa;
       merged.cars = { ...def.cars, ...(merged.cars || {}) };
       ['small', 'suv', 'bus'].forEach(sz => { merged.cars[sz] = { ...def.cars[sz], ...(merged.cars[sz] || {}) }; });
       merged.currency = sanitizeCurrency(merged.currency) || DEFAULT_CURRENCY;
@@ -1277,16 +1047,21 @@
 
     function initPosUI() {
       applyCurrencyLabels();
-      // Drop cart entries for items that were removed from the price list
-      const pieceIds = (getPricingConfig().pieces || []).map(p => p.id);
+      const cfg = getPricingConfig();
+      const pieceIds = cfg.pieces.map(p => p.id);
       Object.keys(state.pieceCart).forEach(pid => { if (!pieceIds.includes(pid)) delete state.pieceCart[pid]; });
-      renderPosPiecesGrid();
-      const rate = Number(getPricingConfig().carpet_price_per_sqm || 1.25);
-      document.getElementById('pos-carpet-rate-label').textContent = rate.toFixed(2);
+      const sofaIds = cfg.sofa.map(p => p.id);
+      Object.keys(state.sofaCart).forEach(sid => { if (!sofaIds.includes(sid)) delete state.sofaCart[sid]; });
+
+      renderCartGrid('pieces-grid', cfg.pieces, state.pieceCart, 'piece');
+      renderCartGrid('sofa-grid', cfg.sofa, state.sofaCart, 'sofa');
+      renderConditionTags('sofa-conditions-container', SOFA_CONDITION_TAGS, state.sofaConditions, 'sofa', 'amber');
+
+      document.getElementById('pos-carpet-rate-label').textContent = Number(cfg.carpet_price_per_sqm || 1.25).toFixed(2);
       updateCarpetCalculatorPreview();
       renderCarpetList();
       renderPosCarServices();
-      renderCarConditionTags();
+      renderConditionTags('car-conditions-container', CAR_CONDITION_TAGS, state.carConditions, 'car', 'sky');
       updatePosTotals();
     }
 
@@ -1295,9 +1070,9 @@
       const map = {
         pieces: { btn: 'sec-btn-pieces', panel: 'pos-sec-pieces', active: 'bg-emerald-600 text-white', badge: '👔 قسم القطع والدراي كلين' },
         carpet: { btn: 'sec-btn-carpet', panel: 'pos-sec-carpet', active: 'bg-teal-600 text-white', badge: '🧶 قسم غسيل السجاد' },
-        cars: { btn: 'sec-btn-cars', panel: 'pos-sec-cars', active: 'bg-sky-600 text-white', badge: '🚗 قسم غسيل ودراي كلين السيارات' }
+        sofa:   { btn: 'sec-btn-sofa',   panel: 'pos-sec-sofa',   active: 'bg-amber-600 text-white', badge: '🛋️ قسم الكنب والمفروشات' },
+        cars:   { btn: 'sec-btn-cars',   panel: 'pos-sec-cars',   active: 'bg-sky-600 text-white', badge: '🚗 قسم غسيل السيارات' }
       };
-
       Object.keys(map).forEach(k => {
         const b = document.getElementById(map[k].btn);
         const p = document.getElementById(map[k].panel);
@@ -1310,16 +1085,12 @@
           p.classList.add('hidden');
         }
       });
-
       updatePosTotals();
     }
 
-    // --- Pieces Section ---
-    function renderPosPiecesGrid() {
-      const pieces = getPricingConfig().pieces || [];
-      const container = document.getElementById('pieces-grid');
-      container.innerHTML = pieces.map(p => {
-        const qty = state.pieceCart[p.id] || 0;
+    function renderCartGrid(containerId, items, cart, kind) {
+      document.getElementById(containerId).innerHTML = items.map(p => {
+        const qty = cart[p.id] || 0;
         return `
           <div class="rounded-2xl border ${qty > 0 ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-200 bg-slate-50/70'} p-3 flex flex-col justify-between gap-2 transition">
             <div>
@@ -1327,282 +1098,185 @@
               <span class="text-xs font-black text-emerald-700">${Number(p.price).toFixed(2)} ${cur()}</span>
             </div>
             <div class="flex items-center justify-between bg-white rounded-xl border border-slate-200 p-1">
-              <button type="button" onclick="changePieceQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 font-black text-sm transition">-</button>
+              <button type="button" onclick="changeCartQty('${kind}','${p.id}',-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 font-black text-sm transition">-</button>
               <span class="font-black text-sm text-slate-900">${qty}</span>
-              <button type="button" onclick="changePieceQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-black text-sm transition">+</button>
+              <button type="button" onclick="changeCartQty('${kind}','${p.id}',1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-black text-sm transition">+</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function changePieceQty(pieceId, delta) {
-      const cur = state.pieceCart[pieceId] || 0;
-      const next = Math.max(0, cur + delta);
-      if (next === 0) delete state.pieceCart[pieceId];
-      else state.pieceCart[pieceId] = next;
-      renderPosPiecesGrid();
-      updatePosTotals();
+    function changeCartQty(kind, id, delta) {
+      const cart = kind === 'sofa' ? state.sofaCart : state.pieceCart;
+      const next = Math.max(0, (cart[id] || 0) + delta);
+      if (next === 0) delete cart[id]; else cart[id] = next;
+      initPosUI();
     }
 
-    // --- Carpet Section ---
+    function renderConditionTags(containerId, tags, selectedArr, kind, color) {
+      document.getElementById(containerId).innerHTML = tags.map(tag => {
+        const selected = selectedArr.includes(tag);
+        const activeCls = color === 'amber' ? 'border-amber-600 bg-amber-600 text-white' : 'border-sky-600 bg-sky-600 text-white';
+        const idleCls = color === 'amber' ? 'border-amber-200 bg-white text-amber-950 hover:border-amber-500' : 'border-sky-200 bg-white text-sky-900 hover:border-sky-500';
+        return `<button type="button" onclick="toggleConditionTag('${kind}','${tag}')" class="text-xs font-bold px-2.5 py-1.5 rounded-full border transition ${selected ? activeCls + ' font-extrabold' : idleCls}">${selected ? '✓ ' : ''}${tag}</button>`;
+      }).join('');
+    }
+
+    function toggleConditionTag(kind, tag) {
+      const arr = kind === 'sofa' ? state.sofaConditions : state.carConditions;
+      const idx = arr.indexOf(tag);
+      if (idx > -1) arr.splice(idx, 1); else arr.push(tag);
+      initPosUI();
+    }
+
     function applyCarpetPreset(l, w) {
       document.getElementById('carpet-length').value = l;
       document.getElementById('carpet-width').value = w;
       calcCarpetFromDimensions();
     }
-
-    function getCarpetRate() {
-      return Number(getPricingConfig().carpet_price_per_sqm || 1.25);
-    }
-
+    function getCarpetRate() { return Number(getPricingConfig().carpet_price_per_sqm || 1.25); }
     function calcCarpetFromDimensions() {
       const l = parseFloat(document.getElementById('carpet-length').value) || 0;
       const w = parseFloat(document.getElementById('carpet-width').value) || 0;
       const sqm = parseFloat((l * w).toFixed(2));
       document.getElementById('carpet-direct-sqm').value = sqm;
-      state.carpetSqm = sqm;
-      state.carpetDims = { length: l, width: w };
+      state.carpetSqm = sqm; state.carpetDims = { length: l, width: w };
       updateCarpetCalculatorPreview();
     }
-
     function calcCarpetFromDirectSqm() {
-      const sqm = parseFloat(document.getElementById('carpet-direct-sqm').value) || 0;
-      state.carpetSqm = sqm;
+      state.carpetSqm = parseFloat(document.getElementById('carpet-direct-sqm').value) || 0;
       state.carpetDims = null;
       updateCarpetCalculatorPreview();
     }
-
-    // Live price of the carpet currently typed in the calculator (not yet in the list)
     function updateCarpetCalculatorPreview() {
       const sqm = Math.max(0, state.carpetSqm || 0);
-      const price = sqm * getCarpetRate();
-      document.getElementById('carpet-live-total').textContent = price.toFixed(2) + ' ' + cur();
-      document.getElementById('carpet-current-sqm-label').textContent = state.carpetDims
-        ? `${state.carpetDims.length} × ${state.carpetDims.width} م = ${sqm} م²`
-        : `${sqm} م²`;
+      document.getElementById('carpet-live-total').textContent = (sqm * getCarpetRate()).toFixed(2) + ' ' + cur();
+      document.getElementById('carpet-current-sqm-label').textContent = state.carpetDims ? `${state.carpetDims.length} × ${state.carpetDims.width} م = ${sqm} م²` : `${sqm} م²`;
     }
-
     function addCarpetToList() {
       const sqm = parseFloat((state.carpetSqm || 0).toFixed(2));
-      if (!(sqm > 0)) {
-        showToast('أدخل مقاس السجادة أو مساحتها أولاً', 'error');
-        return;
-      }
-      state.carpetItems.push({
-        length: state.carpetDims ? state.carpetDims.length : null,
-        width: state.carpetDims ? state.carpetDims.width : null,
-        sqm
-      });
-      renderCarpetList();
-      updatePosTotals();
-      showToast(`تمت إضافة السجادة رقم ${state.carpetItems.length} (${sqm} م²) 🧶`, 'success');
+      if (!(sqm > 0)) return showToast('أدخل مقاس السجادة أولاً', 'error');
+      state.carpetItems.push({ length: state.carpetDims?.length ?? null, width: state.carpetDims?.width ?? null, sqm });
+      renderCarpetList(); updatePosTotals();
     }
-
-    function removeCarpetFromList(idx) {
-      state.carpetItems.splice(idx, 1);
-      renderCarpetList();
-      updatePosTotals();
-    }
-
+    function removeCarpetFromList(idx) { state.carpetItems.splice(idx, 1); renderCarpetList(); updatePosTotals(); }
     function getCarpetTotals() {
       const rate = getCarpetRate();
       const totalSqm = parseFloat(state.carpetItems.reduce((s, c) => s + Number(c.sqm || 0), 0).toFixed(2));
       const totalAmount = parseFloat(state.carpetItems.reduce((s, c) => s + Number(c.sqm || 0) * rate, 0).toFixed(2));
       return { rate, totalSqm, totalAmount };
     }
-
     function carpetItemLabel(c, idx) {
       const dims = (c.length && c.width) ? `${c.length}×${c.width} م = ` : '';
       return `سجادة ${idx + 1} (${dims}${c.sqm} م²)`;
     }
-
     function renderCarpetList() {
       const { rate, totalSqm, totalAmount } = getCarpetTotals();
       const list = document.getElementById('carpet-items-list');
       document.getElementById('carpet-list-count').textContent = state.carpetItems.length;
       document.getElementById('carpet-total-sqm').textContent = `${totalSqm} م²`;
       document.getElementById('carpet-total-amount').textContent = totalAmount.toFixed(2) + ' ' + cur();
-
-      if (state.carpetItems.length === 0) {
-        list.innerHTML = '<p class="text-[11px] text-slate-400 font-semibold text-center py-3">لم تتم إضافة أي سجادة بعد — أدخل المقاس واضغط «+ إضافة سجادة للقائمة»</p>';
-        return;
-      }
-
-      list.innerHTML = state.carpetItems.map((c, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-teal-50/60 border border-teal-100 rounded-xl px-3 py-2 text-xs">
-          <span class="font-extrabold text-slate-800">${carpetItemLabel(c, idx)}</span>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="font-black text-emerald-700">${(Number(c.sqm) * rate).toFixed(2)} ${cur()}</span>
-            <button type="button" onclick="removeCarpetFromList(${idx})" title="حذف السجادة" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
-      if (window.lucide) lucide.createIcons();
+      list.innerHTML = state.carpetItems.length === 0
+        ? '<p class="text-[11px] text-slate-400 font-semibold text-center py-3">لم تتم إضافة أي سجادة بعد</p>'
+        : state.carpetItems.map((c, idx) => `<div class="flex items-center justify-between gap-2 bg-teal-50/60 border border-teal-100 rounded-xl px-3 py-2 text-xs"><span class="font-extrabold text-slate-800">${carpetItemLabel(c, idx)}</span><div class="flex items-center gap-2"><span class="font-black text-emerald-700">${(Number(c.sqm)*rate).toFixed(2)} ${cur()}</span><button type="button" onclick="removeCarpetFromList(${idx})" class="text-rose-600 font-black">✕</button></div></div>`).join('');
     }
 
-    // --- Cars Section ---
     function selectCarSize(sz) {
       state.carSize = sz;
       ['small', 'suv', 'bus'].forEach(k => {
-        const btn = document.getElementById('car-sz-' + k);
-        btn.className = k === sz
+        document.getElementById('car-sz-' + k).className = k === sz
           ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-sky-600 bg-sky-600 text-white shadow-xs transition text-center'
           : 'py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-200 bg-white text-slate-700 hover:bg-sky-50 transition text-center';
       });
-      renderPosCarServices();
-      updatePosTotals();
+      renderPosCarServices(); updatePosTotals();
     }
-
-    function selectCarService(srv) {
-      state.carService = srv;
-      renderPosCarServices();
-      updatePosTotals();
-    }
-
+    function selectCarService(srv) { state.carService = srv; renderPosCarServices(); updatePosTotals(); }
     function renderPosCarServices() {
-      const carsCfg = getPricingConfig().cars;
-      const prices = carsCfg[state.carSize] || { wash: 4, vip: 7, dryclean: 25 };
+      const prices = getPricingConfig().cars[state.carSize] || { wash: 4, vip: 7, dryclean: 25 };
       const services = [
         { key: 'wash', name: 'غسيل عادي', icon: '🚿', price: prices.wash },
         { key: 'vip', name: 'غسيل VIP وبخار', icon: '💎', price: prices.vip },
         { key: 'dryclean', name: '✨ دراي كلين داخلي كامل', icon: '🛋️', price: prices.dryclean }
       ];
-
       document.getElementById('car-services-grid').innerHTML = services.map(s => {
         const active = state.carService === s.key;
         const isDry = s.key === 'dryclean';
-        const cls = active
-          ? (isDry ? 'border-2 border-amber-500 bg-amber-50 ring-2 ring-amber-200' : 'border-2 border-sky-600 bg-sky-100/80')
-          : 'border border-sky-200 bg-white hover:bg-sky-50';
-        return `
-          <button type="button" onclick="selectCarService('${s.key}')" class="${cls} rounded-xl p-3 text-center transition flex flex-col items-center justify-center gap-1">
-            <span class="text-xl">${s.icon}</span>
-            <span class="text-xs font-extrabold text-slate-900 leading-tight">${s.name}</span>
-            <span class="text-xs font-black ${isDry ? 'text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-full' : 'text-sky-700'}">${Number(s.price).toFixed(2)} ${cur()}</span>
-          </button>
-        `;
+        const cls = active ? (isDry ? 'border-2 border-amber-500 bg-amber-50 ring-2 ring-amber-200' : 'border-2 border-sky-600 bg-sky-100/80') : 'border border-sky-200 bg-white hover:bg-sky-50';
+        return `<button type="button" onclick="selectCarService('${s.key}')" class="${cls} rounded-xl p-3 text-center transition flex flex-col items-center gap-1"><span class="text-xl">${s.icon}</span><span class="text-xs font-extrabold text-slate-900">${s.name}</span><span class="text-xs font-black ${isDry ? 'text-amber-800' : 'text-sky-700'}">${Number(s.price).toFixed(2)} ${cur()}</span></button>`;
       }).join('');
     }
 
-    function renderCarConditionTags() {
-      document.getElementById('car-conditions-container').innerHTML = CAR_CONDITION_TAGS.map(tag => {
-        const selected = state.carConditions.includes(tag);
-        return `
-          <button type="button" onclick="toggleCarCondition('${tag}')"
-            class="text-xs font-bold px-2.5 py-1.5 rounded-full border transition ${selected ? 'border-sky-600 bg-sky-600 text-white font-extrabold shadow-2xs' : 'border-sky-200 bg-white text-sky-900 hover:border-sky-500'}">
-            ${selected ? '✓ ' : ''}${tag}
-          </button>
-        `;
-      }).join('');
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      ['cash', 'cliq', 'card'].forEach(m => {
+        document.getElementById('pm-' + m).className = m === method
+          ? 'py-2 px-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-950 transition text-center'
+          : 'py-2 px-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-center';
+      });
     }
 
-    function toggleCarCondition(tag) {
-      const idx = state.carConditions.indexOf(tag);
-      if (idx > -1) state.carConditions.splice(idx, 1);
-      else state.carConditions.push(tag);
-      renderCarConditionTags();
-      updatePosTotals();
-    }
-
-    // --- Payment & Live Totals ---
     function selectPosPayment(status) {
       state.posPaymentStatus = status;
       ['unpaid', 'paid', 'partial'].forEach(st => {
         const btn = document.getElementById('pos-pay-' + st);
-        if (st === status) {
-          btn.className = st === 'unpaid'
-            ? 'py-2.5 px-1.5 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-950 transition text-center leading-tight'
-            : 'py-2.5 px-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-950 transition text-center leading-tight';
-        } else {
-          btn.className = 'py-2.5 px-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-center leading-tight';
-        }
+        btn.className = st === status
+          ? (st === 'unpaid' ? 'py-2.5 px-1.5 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-950 transition text-center leading-tight' : 'py-2.5 px-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-950 transition text-center leading-tight')
+          : 'py-2.5 px-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-center leading-tight';
       });
-
-      const partialBox = document.getElementById('pos-partial-box');
-      if (status === 'partial') partialBox.classList.remove('hidden');
-      else partialBox.classList.add('hidden');
-
+      document.getElementById('pos-partial-box').classList.toggle('hidden', status !== 'partial');
       updatePosTotals();
     }
 
     function calculatePosOrderPayload() {
       const cfg = getPricingConfig();
-      let total = 0;
-      let itemsList = [];
-      let summaryHtml = '';
+      let subtotal = 0, itemsList = [], summaryHtml = '';
 
       if (state.posSection === 'pieces') {
-        const allPieces = cfg.pieces || [];
         Object.keys(state.pieceCart).forEach(pid => {
           const qty = state.pieceCart[pid];
-          const pObj = allPieces.find(x => x.id === pid);
+          const pObj = cfg.pieces.find(x => x.id === pid);
           if (pObj && qty > 0) {
-            const lineTotal = Number(pObj.price) * qty;
-            total += lineTotal;
+            subtotal += Number(pObj.price) * qty;
             itemsList.push({ id: pObj.id, name: pObj.name, price: Number(pObj.price), qty });
           }
         });
-
-        summaryHtml = itemsList.length === 0
-          ? '<p class="text-xs text-slate-400 font-semibold text-center py-4">اختر قطعة واحدة على الأقل من القائمة</p>'
-          : itemsList.map(i => `
-              <div class="flex justify-between text-xs font-bold text-slate-800">
-                <span>${i.qty} × ${escapeHtml(i.name)}</span>
-                <span class="font-black text-emerald-700">${(i.price * i.qty).toFixed(2)} ${cur()}</span>
-              </div>
-            `).join('');
+        summaryHtml = itemsList.length === 0 ? '<p class="text-xs text-slate-400 text-center py-4">اختر قطعة واحدة على الأقل</p>'
+          : itemsList.map(i => `<div class="flex justify-between text-xs font-bold text-slate-800"><span>${i.qty} × ${escapeHtml(i.name)}</span><span class="font-black text-emerald-700">${(i.price*i.qty).toFixed(2)} ${cur()}</span></div>`).join('');
+      } else if (state.posSection === 'sofa') {
+        Object.keys(state.sofaCart).forEach(sid => {
+          const qty = state.sofaCart[sid];
+          const sObj = cfg.sofa.find(x => x.id === sid);
+          if (sObj && qty > 0) {
+            subtotal += Number(sObj.price) * qty;
+            itemsList.push({ id: sObj.id, name: sObj.name, price: Number(sObj.price), qty });
+          }
+        });
+        summaryHtml = itemsList.length === 0 ? '<p class="text-xs text-slate-400 text-center py-4">اختر قطعة كنب واحدة على الأقل</p>'
+          : itemsList.map(i => `<div class="flex justify-between text-xs font-bold text-slate-800"><span>🛋️ ${i.qty} × ${escapeHtml(i.name)}</span><span class="font-black text-amber-700">${(i.price*i.qty).toFixed(2)} ${cur()}</span></div>`).join('');
       } else if (state.posSection === 'carpet') {
         const { rate, totalSqm, totalAmount } = getCarpetTotals();
-        total = totalAmount;
-        itemsList = state.carpetItems.map((c, idx) => ({
-          name: 'غسيل ' + carpetItemLabel(c, idx),
-          length: c.length,
-          width: c.width,
-          sqm: c.sqm,
-          rate,
-          price: parseFloat((Number(c.sqm) * rate).toFixed(2)),
-          qty: 1
-        }));
-        summaryHtml = itemsList.length > 0
-          ? itemsList.map(i => `
-              <div class="flex justify-between text-xs font-bold text-slate-800">
-                <span>🧶 ${i.name}</span>
-                <span class="font-black text-emerald-700">${i.price.toFixed(2)} ${cur()}</span>
-              </div>
-            `).join('') + `
-              <div class="flex justify-between text-xs font-extrabold text-teal-900 pt-1.5 mt-1 border-t border-slate-200">
-                <span>المساحة الإجمالية: ${totalSqm} م² (× ${rate.toFixed(2)} ${cur()})</span>
-                <span>${state.carpetItems.length} سجادة</span>
-              </div>`
-          : '<p class="text-xs text-slate-400 font-semibold text-center py-4">أضف سجادة واحدة على الأقل إلى القائمة</p>';
-      } else if (state.posSection === 'cars') {
-        const carPrice = Number((cfg.cars[state.carSize] || {})[state.carService] || 0);
-        total = carPrice;
-        const szTxt = CAR_SIZE_LABELS[state.carSize];
-        const srvTxt = CAR_SERVICE_LABELS[state.carService];
-        itemsList = [{ name: `${srvTxt} - ${szTxt}`, size: state.carSize, service: state.carService, price: total, qty: 1 }];
-        summaryHtml = `
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-extrabold text-slate-900">
-              <span>🚗 ${srvTxt} (${szTxt})</span>
-              <span class="text-emerald-700 font-black">${total.toFixed(2)} ${cur()}</span>
-            </div>
-            ${state.carConditions.length ? `<div class="flex flex-wrap gap-1 pt-1">${state.carConditions.map(c => `<span class="text-[10px] font-bold bg-sky-100 text-sky-900 px-2 py-0.5 rounded-md">${c}</span>`).join('')}</div>` : ''}
-          </div>
-        `;
+        subtotal = totalAmount;
+        itemsList = state.carpetItems.map((c, idx) => ({ name: 'غسيل ' + carpetItemLabel(c, idx), sqm: c.sqm, rate, price: +(Number(c.sqm)*rate).toFixed(2), qty: 1 }));
+        summaryHtml = itemsList.length > 0 ? itemsList.map(i => `<div class="flex justify-between text-xs font-bold"><span>🧶 ${i.name}</span><span class="font-black text-emerald-700">${i.price.toFixed(2)} ${cur()}</span></div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">أضف سجادة واحدة على الأقل</p>';
+      } else {
+        subtotal = Number((cfg.cars[state.carSize] || {})[state.carService] || 0);
+        itemsList = [{ name: `${CAR_SERVICE_LABELS[state.carService]} - ${CAR_SIZE_LABELS[state.carSize]}`, price: subtotal, qty: 1 }];
+        summaryHtml = `<div class="flex justify-between text-xs font-extrabold"><span>🚗 ${itemsList[0].name}</span><span class="text-emerald-700">${subtotal.toFixed(2)} ${cur()}</span></div>`;
       }
 
-      return { total: parseFloat(total.toFixed(2)), itemsList, summaryHtml };
+      const discountType = document.getElementById('pos-discount-type').value;
+      const discountValue = Math.max(0, parseFloat(document.getElementById('pos-discount-value').value) || 0);
+      const discountAmount = Math.min(subtotal, discountType === 'percent' ? (subtotal * discountValue / 100) : discountValue);
+      const total = Math.max(0, +(subtotal - discountAmount).toFixed(2));
+      return { subtotal: +subtotal.toFixed(2), discountType, discountValue, discountAmount: +discountAmount.toFixed(2), total, itemsList, summaryHtml };
     }
 
     function updatePosTotals() {
-      const { total, summaryHtml } = calculatePosOrderPayload();
+      const { subtotal, discountAmount, total, summaryHtml } = calculatePosOrderPayload();
       document.getElementById('pos-summary-box').innerHTML = summaryHtml;
+      document.getElementById('pos-discount-summary').textContent = discountAmount > 0 ? `المجموع الفرعي: ${subtotal.toFixed(2)} • خصم: ${discountAmount.toFixed(2)} ${cur()}` : 'بدون خصم';
       document.getElementById('pos-grand-total').textContent = total.toFixed(2) + ' ' + cur();
-
       if (state.posPaymentStatus === 'partial') {
         const dep = Math.min(total, Math.max(0, parseFloat(document.getElementById('pos-partial-amount').value) || 0));
         document.getElementById('pos-remaining-label').textContent = Math.max(0, total - dep).toFixed(2) + ' ' + cur();
@@ -1614,47 +1288,29 @@
       document.getElementById('pos-cust-phone').value = '';
       document.getElementById('pos-notes').value = '';
       document.getElementById('pos-partial-amount').value = '';
-      state.pieceCart = {};
-      state.carConditions = [];
-      state.carpetItems = [];
-      renderCarpetList();
+      document.getElementById('pos-discount-value').value = '0';
+      state.pieceCart = {}; state.sofaCart = {}; state.sofaConditions = []; state.carConditions = []; state.carpetItems = [];
+      selectPaymentMethod('cash');
       selectPosPayment('unpaid');
-      renderPosPiecesGrid();
-      renderCarConditionTags();
-      updatePosTotals();
+      initPosUI();
     }
 
     async function submitNewOrder() {
       const custName = document.getElementById('pos-cust-name').value.trim();
       const custPhone = document.getElementById('pos-cust-phone').value.trim();
       const notes = document.getElementById('pos-notes').value.trim();
+      if (!custName || !custPhone) return showToast('يرجى إدخال اسم الزبون ورقم الموبايل', 'error');
 
-      if (!custName || !custPhone) {
-        showToast('يرجى إدخال اسم الزبون ورقم موبايله أولاً', 'error');
-        return;
-      }
-
-      const { total, itemsList } = calculatePosOrderPayload();
-      if (state.posSection === 'carpet' && state.carpetItems.length === 0) {
-        showToast('أضف سجادة واحدة على الأقل للقائمة عبر زر «+ إضافة سجادة للقائمة»', 'error');
-        return;
-      }
-      if (total <= 0 || itemsList.length === 0) {
-        showToast(`يرجى اختيار خدمة أو قطعة بقيمة أكبر من 0 ${cur()}`, 'error');
-        return;
-      }
+      const { subtotal, discountType, discountValue, discountAmount, total, itemsList } = calculatePosOrderPayload();
+      if (state.posSection === 'carpet' && state.carpetItems.length === 0) return showToast('أضف سجادة واحدة على الأقل', 'error');
+      if (itemsList.length === 0 || total <= 0) return showToast('اختر خدمة أو قطعة أولاً', 'error');
 
       let paidAmount = 0;
-      if (state.posPaymentStatus === 'paid') {
-        paidAmount = total;
-      } else if (state.posPaymentStatus === 'partial') {
-        paidAmount = Math.min(total, Math.max(0, parseFloat(document.getElementById('pos-partial-amount').value) || 0));
-      }
+      if (state.posPaymentStatus === 'paid') paidAmount = total;
+      else if (state.posPaymentStatus === 'partial') paidAmount = Math.min(total, Math.max(0, parseFloat(document.getElementById('pos-partial-amount').value) || 0));
 
       const btn = document.getElementById('pos-save-btn');
-      btn.disabled = true;
-      btn.innerHTML = '<span>جاري الحفظ في السحابة...</span>';
-
+      btn.disabled = true; btn.innerHTML = '<span>جاري الحفظ في السحابة...</span>';
       try {
         const payload = {
           shop_id: state.shop.id,
@@ -1665,46 +1321,36 @@
           carpet_sqm: state.posSection === 'carpet' ? getCarpetTotals().totalSqm : 0,
           car_size: state.posSection === 'cars' ? state.carSize : null,
           car_service: state.posSection === 'cars' ? state.carService : null,
-          car_conditions: state.posSection === 'cars' ? state.carConditions : [],
+          car_conditions: state.posSection === 'cars' ? state.carConditions : (state.posSection === 'sofa' ? state.sofaConditions : []),
+          subtotal_amount: subtotal,
+          discount_type: discountType,
+          discount_value: discountValue,
+          discount_amount: discountAmount,
           total_amount: total,
           paid_amount: paidAmount,
+          payment_method: state.paymentMethod,
           payment_status: paidAmount >= total ? 'paid' : (paidAmount > 0 ? 'partial' : 'unpaid'),
           order_status: 'received',
           reminder_count: 0,
-          notes: notes,
+          notes,
           created_by: state.staff.name
         };
 
-        const { data: insertedOrder, error } = await supabaseClient
-          .from('orders')
-          .insert([payload])
-          .select()
-          .single();
-
-        if (error) {
-          showToast('خطأ في حفظ الطلب: ' + error.message, 'error');
-          return;
-        }
-
+        const { data: insertedOrder, error } = await supabaseClient.from('orders').insert([payload]).select().single();
+        if (error) return showToast('خطأ في حفظ الطلب: ' + error.message, 'error');
         resetPosForm();
         await fetchAllShopData();
-        showToast(`تم حفظ الطلب #${insertedOrder.order_number} ومزامنته سحابياً ✅`, 'success');
-
-        // Launch WhatsApp Receipt automatically
+        showToast(`تم حفظ الطلب #${insertedOrder.order_number} ✅`, 'success');
         openWhatsAppForOrder(insertedOrder, 'receipt');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>📲</span><span>حفظ الطلب وإرسال وصل واتساب</span>';
+        btn.disabled = false; btn.innerHTML = '<span>📲</span><span>حفظ الطلب وإرسال وصل واتساب</span>';
       }
     }
 
-    // ==================== TAB 2: ORDERS & WHATSAPP REMINDERS ====================
     function setOrderStatusFilter(status) {
       state.orderStatusFilter = status;
       document.querySelectorAll('.st-pill').forEach(btn => {
-        btn.className = btn.dataset.status === status
-          ? 'st-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition'
-          : 'st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        btn.className = btn.dataset.status === status ? 'st-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition' : 'st-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
       });
       renderOrders();
     }
@@ -1713,7 +1359,6 @@
       const activeCount = state.orders.filter(o => o.order_status !== 'delivered').length;
       document.getElementById('dbadge-orders').textContent = activeCount;
       document.getElementById('mbadge-orders').textContent = activeCount;
-
       document.getElementById('cnt-all').textContent = state.orders.length;
       document.getElementById('cnt-received').textContent = state.orders.filter(o => o.order_status === 'received').length;
       document.getElementById('cnt-ready').textContent = state.orders.filter(o => o.order_status === 'ready').length;
@@ -1723,8 +1368,7 @@
     function formatShortTime(isoStr) {
       if (!isoStr) return '';
       const d = new Date(isoStr);
-      return d.toLocaleDateString('ar-JO', { day: '2-digit', month: '2-digit' }) + ' ' +
-             d.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString('ar-JO', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
     }
 
     function renderOrders() {
@@ -1736,15 +1380,12 @@
       const list = state.orders.filter(o => {
         const matchStatus = state.orderStatusFilter === 'all' || o.order_status === state.orderStatusFilter;
         const matchSec = secFilter === 'all' || o.section === secFilter;
-        const matchQ = !q ||
-          (o.customer_name || '').toLowerCase().includes(q) ||
-          (o.customer_phone || '').includes(q) ||
-          String(o.order_number).includes(q);
+        const matchQ = !q || (o.customer_name || '').toLowerCase().includes(q) || (o.customer_phone || '').includes(q) || String(o.order_number).includes(q);
         return matchStatus && matchSec && matchQ;
       });
 
       if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 text-xs font-bold border border-dashed border-slate-300">لا توجد طلبات مطابقة للبحث حالياً</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 text-xs font-bold border border-dashed border-slate-300">لا توجد طلبات مطابقة</div>`;
         return;
       }
 
@@ -1752,11 +1393,14 @@
         const total = Number(o.total_amount || 0);
         const paid = Number(o.paid_amount || 0);
         const rem = Math.max(0, total - paid);
+        const disc = Number(o.discount_amount || 0);
+        const pmLabel = PAY_METHOD_LABELS[o.payment_method] || 'كاش';
 
         const secMap = {
           pieces: { label: '👔 قطع ودراي كلين', cls: 'bg-purple-100 text-purple-900 border-purple-200' },
           carpet: { label: '🧶 سجاد', cls: 'bg-teal-100 text-teal-900 border-teal-200' },
-          cars: { label: '🚗 سيارات', cls: 'bg-sky-100 text-sky-900 border-sky-200' }
+          sofa:   { label: '🛋️ كنب ومفروشات', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
+          cars:   { label: '🚗 سيارات', cls: 'bg-sky-100 text-sky-900 border-sky-200' }
         };
         const secInfo = secMap[o.section] || secMap.pieces;
 
@@ -1766,39 +1410,18 @@
           delivered: { label: '🤝 تم التسليم', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
         };
         const stInfo = stMap[o.order_status] || stMap.received;
-
-        const itemsText = Array.isArray(o.items)
-          ? o.items.map(i => (i.qty && i.qty > 1) ? `${i.qty}× ${i.name}` : i.name).join(' ، ')
-          : '';
-
-        const condTags = Array.isArray(o.car_conditions) && o.car_conditions.length > 0
-          ? `<div class="flex flex-wrap gap-1 pt-1">${o.car_conditions.map(c => `<span class="text-[10px] font-extrabold bg-sky-100/80 text-sky-950 px-2 py-0.5 rounded-md">${c}</span>`).join('')}</div>`
-          : '';
+        const itemsText = Array.isArray(o.items) ? o.items.map(i => (i.qty && i.qty > 1) ? `${i.qty}× ${i.name}` : i.name).join(' ، ') : '';
+        const condTags = Array.isArray(o.car_conditions) && o.car_conditions.length > 0 ? `<div class="flex flex-wrap gap-1 pt-1">${o.car_conditions.map(c => `<span class="text-[10px] font-extrabold bg-slate-200/80 text-slate-800 px-2 py-0.5 rounded-md">${c}</span>`).join('')}</div>` : '';
 
         const payBadge = rem === 0
-          ? `<span class="text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">✅ مدفوع بالكامل (${total.toFixed(2)} ${cur()})</span>`
-          : `<span class="text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-200 px-2.5 py-1 rounded-lg">⏳ متبقي: ${rem.toFixed(2)} ${cur()} من ${total.toFixed(2)}</span>`;
+          ? `<span class="text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">✅ مدفوع (${pmLabel}) • ${total.toFixed(2)} ${cur()}</span>`
+          : `<span class="text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-200 px-2.5 py-1 rounded-lg">⏳ متبقي: ${rem.toFixed(2)} ${cur()} (${pmLabel})</span>`;
 
-        const reminderBadge = o.reminder_count > 0
-          ? `<span class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-md">🔔 تم التذكير ${o.reminder_count} مرات ${o.last_reminded_at ? '(' + formatShortTime(o.last_reminded_at) + ')' : ''}</span>`
-          : '';
-
-        const waBtn = getWhatsAppButtonConfig(o.order_status);
-
-        let progressBtn = '';
-        if (o.order_status === 'received') {
-          progressBtn = `<button onclick="advanceOrderStatus('${o.id}', 'ready')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs transition">تجهيز ← جاهز للاستلام</button>`;
-        } else if (o.order_status === 'ready') {
-          progressBtn = `<button onclick="advanceOrderStatus('${o.id}', 'delivered')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs transition">🤝 تسليم للزبون</button>`;
-        }
-
-        const collectBtn = o.payment_status !== 'paid'
-          ? `<button onclick="collectOrderBalance('${o.id}', ${total})" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs transition">💵 تحصيل المبلغ</button>`
-          : '';
-
-        const delBtn = canDelete
-          ? `<button onclick="deleteOrderById('${o.id}', ${o.order_number})" title="حذف الطلب" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">🗑️</button>`
-          : '';
+        const delBtn = canDelete ? `<button onclick="deleteOrderById('${o.id}', ${o.order_number})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600">🗑️</button>` : '';
+        const progressBtn = o.order_status === 'received'
+          ? `<button onclick="advanceOrderStatus('${o.id}', 'ready')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs">تجهيز ← جاهز للاستلام</button>`
+          : (o.order_status === 'ready' ? `<button onclick="advanceOrderStatus('${o.id}', 'delivered')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs">🤝 تسليم للزبون</button>` : '');
+        const collectBtn = o.payment_status !== 'paid' ? `<button onclick="collectOrderBalance('${o.id}', ${total})" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs">💵 تحصيل</button>` : '';
 
         return `
           <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between space-y-3">
@@ -1810,35 +1433,22 @@
                     <span class="text-[11px] font-extrabold border px-2 py-0.5 rounded-md ${secInfo.cls}">${secInfo.label}</span>
                     <h4 class="font-extrabold text-sm text-slate-900">${escapeHtml(o.customer_name)}</h4>
                   </div>
-                  <p class="text-[11px] text-slate-500 font-semibold mt-1">
-                    📱 <span dir="ltr" class="font-bold text-slate-700">${o.customer_phone}</span> • بواسطة <strong>${o.created_by || 'المحل'}</strong> • ${formatShortTime(o.created_at)}
-                  </p>
+                  <p class="text-[11px] text-slate-500 font-semibold mt-1">📱 <span dir="ltr">${o.customer_phone}</span> • ${formatShortTime(o.created_at)}</p>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <span class="text-[11px] font-extrabold border px-2.5 py-1 rounded-full ${stInfo.cls}">${stInfo.label}</span>
-                  ${delBtn}
-                </div>
+                <div class="flex items-center gap-1 shrink-0"><span class="text-[11px] font-extrabold border px-2.5 py-1 rounded-full ${stInfo.cls}">${stInfo.label}</span>${delBtn}</div>
               </div>
-
-              ${reminderBadge ? `<div>${reminderBadge}</div>` : ''}
-
               <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1 text-xs">
-                <p class="font-extrabold text-slate-800 leading-relaxed">${escapeHtml(itemsText)}</p>
-                ${o.section === 'carpet' && Number(o.carpet_sqm) > 0 ? `<p class="text-teal-800 font-bold">📐 المساحة الإجمالية: ${Number(o.carpet_sqm)} م²</p>` : ''}
+                <p class="font-extrabold text-slate-800">${escapeHtml(itemsText)}</p>
+                ${disc > 0 ? `<p class="text-amber-700 font-bold">🏷️ خصم: ${disc.toFixed(2)} ${cur()}</p>` : ''}
                 ${o.notes ? `<p class="text-slate-600 font-semibold">📝 ${escapeHtml(o.notes)}</p>` : ''}
                 ${condTags}
               </div>
             </div>
-
             <div class="space-y-2.5 pt-2 border-t border-slate-100">
               <div class="flex items-center justify-between flex-wrap gap-1.5">
                 ${payBadge}
-                <button onclick="sendSmartWhatsApp('${o.id}')" class="${waBtn.cls} font-extrabold py-1.5 px-3 rounded-xl text-xs transition flex items-center gap-1">
-                  <span>${waBtn.icon}</span>
-                  <span>${waBtn.label}</span>
-                </button>
+                <button onclick="openWhatsAppForOrder(state.orders.find(x=>x.id==='${o.id}'))" class="bg-[#25D366]/15 hover:bg-[#25D366]/25 text-emerald-900 border border-[#25D366]/40 font-extrabold py-1.5 px-3 rounded-xl text-xs">📲 واتساب</button>
               </div>
-
               ${(progressBtn || collectBtn) ? `<div class="flex gap-2">${progressBtn}${collectBtn}</div>` : ''}
             </div>
           </div>
@@ -1847,207 +1457,63 @@
     }
 
     async function advanceOrderStatus(orderId, nextStatus) {
-      const { error } = await supabaseClient
-        .from('orders')
-        .update({ order_status: nextStatus, updated_at: new Date().toISOString() })
-        .eq('id', orderId);
-
-      if (error) {
-        showToast('تعذر تحديث حالة الطلب', 'error');
-        return;
-      }
-
-      await fetchAllShopData();
-      renderOrders();
-      showToast(nextStatus === 'ready' ? 'تم تحويل الطلب إلى جاهز للاستلام ✅' : 'تم تسليم الطلب للزبون 🤝', 'success');
-
-      if (nextStatus === 'ready') {
-        const orderObj = state.orders.find(x => x.id === orderId);
-        if (orderObj) openWhatsAppForOrder(orderObj, 'ready');
-      }
+      await supabaseClient.from('orders').update({ order_status: nextStatus, updated_at: new Date().toISOString() }).eq('id', orderId);
+      await fetchAllShopData(); renderOrders();
     }
 
     async function collectOrderBalance(orderId, totalAmount) {
-      const { error } = await supabaseClient
-        .from('orders')
-        .update({
-          paid_amount: totalAmount,
-          payment_status: 'paid',
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', orderId);
-
-      if (error) {
-        showToast('تعذر تسجيل التحصيل', 'error');
-        return;
-      }
-
-      await fetchAllShopData();
-      renderOrders();
-      renderFinance();
-      showToast(`تم تحصيل كامل المبلغ (${Number(totalAmount).toFixed(2)} ${cur()}) 💰`, 'success');
+      await supabaseClient.from('orders').update({ paid_amount: totalAmount, payment_status: 'paid', updated_at: new Date().toISOString() }).eq('id', orderId);
+      await fetchAllShopData(); renderOrders(); renderFinance();
     }
 
     async function deleteOrderById(orderId, orderNum) {
-      if (!state.staff.can_delete_orders) {
-        showToast('لا تملك صلاحية حذف الطلبات 🔒', 'error');
-        return;
-      }
-      const { error } = await supabaseClient.from('orders').delete().eq('id', orderId);
-      if (error) {
-        showToast('تعذر حذف الطلب', 'error');
-        return;
-      }
-      await fetchAllShopData();
-      renderOrders();
-      renderFinance();
-      showToast(`تم حذف الطلب #${orderNum} 🗑️`, 'success');
+      if (!state.staff.can_delete_orders) return showToast('لا تملك صلاحية الحذف', 'error');
+      await supabaseClient.from('orders').delete().eq('id', orderId);
+      await fetchAllShopData(); renderOrders(); renderFinance();
+      showToast(`تم حذف الطلب #${orderNum}`, 'success');
     }
 
-    // The WhatsApp button adapts to where the order is in its lifecycle
-    function getWhatsAppButtonConfig(status) {
-      if (status === 'ready') {
-        return {
-          icon: '🔔',
-          label: 'إشعار جاهزية / تذكير واتساب',
-          cls: 'bg-[#25D366]/15 hover:bg-[#25D366]/25 text-emerald-900 border border-[#25D366]/40'
-        };
-      }
-      if (status === 'delivered') {
-        return {
-          icon: '🧾',
-          label: 'إرسال فاتورة / شكر على الزيارة',
-          cls: 'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300'
-        };
-      }
-      return {
-        icon: '📲',
-        label: 'إرسال وصل استلام واتساب',
-        cls: 'bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200'
-      };
-    }
-
-    async function sendSmartWhatsApp(orderId) {
-      const order = state.orders.find(x => x.id === orderId);
-      if (!order) return;
-
-      if (order.order_status === 'ready') {
-        await sendWhatsAppReminderAndIncrement(orderId);
-      } else if (order.order_status === 'delivered') {
-        openWhatsAppForOrder(order, 'thanks');
-      } else {
-        openWhatsAppForOrder(order, 'receipt');
-      }
-    }
-
-    async function sendWhatsAppReminderAndIncrement(orderId) {
-      const order = state.orders.find(x => x.id === orderId);
-      if (!order) return;
-
-      // Open the window first so the browser doesn't block it as a popup
-      const isFollowUp = (order.reminder_count || 0) > 0;
-      openWhatsAppForOrder(order, isFollowUp ? 'reminder' : 'ready');
-
-      const nextCount = (order.reminder_count || 0) + 1;
-      const nowIso = new Date().toISOString();
-
-      await supabaseClient
-        .from('orders')
-        .update({ reminder_count: nextCount, last_reminded_at: nowIso })
-        .eq('id', orderId);
-
-      await fetchAllShopData();
-      renderOrders();
-    }
-
-    // mode: 'receipt' | 'ready' | 'reminder' | 'thanks'
     function openWhatsAppForOrder(order, mode) {
-      if (!mode) {
-        mode = order.order_status === 'ready' ? 'ready'
-             : order.order_status === 'delivered' ? 'thanks'
-             : 'receipt';
-      }
-
+      if (!order) return;
       let cleanPhone = (order.customer_phone || '').replace(/\D/g, '');
       if (cleanPhone.startsWith('0')) cleanPhone = '962' + cleanPhone.slice(1);
-
       const sym = cur();
       const total = Number(order.total_amount || 0);
       const paid = Number(order.paid_amount || 0);
       const rem = Math.max(0, total - paid);
-      const itemsText = Array.isArray(order.items)
-        ? order.items.map(i => (i.qty && i.qty > 1) ? `${i.qty}× ${i.name}` : i.name).join('، ')
-        : '';
-      const sqmText = order.section === 'carpet' && Number(order.carpet_sqm) > 0
-        ? `\n📐 المساحة الإجمالية: ${Number(order.carpet_sqm)} م²`
-        : '';
-      const condText = Array.isArray(order.car_conditions) && order.car_conditions.length > 0
-        ? `\n🛡️ توثيق الحالة: ${order.car_conditions.join('، ')}`
-        : '';
-      const notesText = order.notes ? `\n📝 ملاحظات: ${order.notes}` : '';
+      const disc = Number(order.discount_amount || 0);
+      const pmLabel = PAY_METHOD_LABELS[order.payment_method] || 'كاش';
+      const itemsText = Array.isArray(order.items) ? order.items.map(i => (i.qty && i.qty > 1) ? `${i.qty}× ${i.name}` : i.name).join('، ') : '';
 
-      let msg = '';
-      if (mode === 'ready' || mode === 'reminder') {
-        const opening = mode === 'reminder'
-          ? `تذكير لطيف من *${state.shop.name}* بأن طلبك رقم *#${order.order_number}* جاهز للاستلام وبانتظارك ✨\n`
-          : `يسعدنا إبلاغك من *${state.shop.name}* بأن طلبك رقم *#${order.order_number}* أصبح جاهزاً للاستلام الآن ✨\n`;
-        msg = `مرحباً أستاذ/ة *${order.customer_name}* 🌿\n` +
-              opening +
-              `📋 التفاصيل: ${itemsText}${sqmText}${condText}\n` +
-              (rem > 0
-                ? `💳 المبلغ المتبقي: *${rem.toFixed(2)} ${sym}*\n`
-                : `✅ الفاتورة مدفوعة بالكامل مسبقاً.\n`) +
-              `بانتظار تشريفك بالسلامة!`;
-      } else if (mode === 'thanks') {
-        msg = `شكراً لزيارتك أستاذ/ة *${order.customer_name}* 🌷\n` +
-              `يسعدنا أنك اخترت *${state.shop.name}*، وهذه فاتورة طلبك:\n` +
-              `🧾 رقم الفاتورة: *#${order.order_number}*\n` +
-              `📋 الخدمة: ${itemsText}${sqmText}${condText}\n` +
-              `💰 الإجمالي: *${total.toFixed(2)} ${sym}*\n` +
-              `💵 المدفوع: *${paid.toFixed(2)} ${sym}*\n` +
-              (rem > 0 ? `⏳ المتبقي: *${rem.toFixed(2)} ${sym}*\n` : `✅ حالة الدفع: *مدفوع بالكامل*\n`) +
-              `نتشرف بخدمتك دائماً ونتطلع لزيارتك القادمة 🌿`;
-      } else {
-        msg = `أهلاً بك أستاذ/ة *${order.customer_name}* في *${state.shop.name}* ✨\n` +
-              `تم استلام طلبك بنجاح:\n` +
-              `🧾 رقم الوصل: *#${order.order_number}*\n` +
-              `📋 الخدمة: ${itemsText}${sqmText}${condText}${notesText}\n` +
-              `💰 الإجمالي: *${total.toFixed(2)} ${sym}*\n` +
-              (rem === 0
-                ? `✅ حالة الدفع: *مدفوع بالكامل*\n`
-                : `⏳ المتبقي عند الاستلام: *${rem.toFixed(2)} ${sym}*\n`) +
-              `سنرسل لك إشعاراً فور الجاهزية. شكراً لثقتكم!`;
-      }
-
-      const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, '_blank');
+      const msg = `أهلاً بك *${order.customer_name}* في *${state.shop.name}* ✨
+` +
+        `🧾 رقم الوصل: *#${order.order_number}*
+` +
+        `📋 الخدمة: ${itemsText}
+` +
+        (disc > 0 ? `🏷️ الخصم: *${disc.toFixed(2)} ${sym}*
+` : '') +
+        `💰 الإجمالي: *${total.toFixed(2)} ${sym}*
+` +
+        `💳 طريقة الدفع: *${pmLabel}*
+` +
+        (rem === 0 ? `✅ حالة الدفع: *مدفوع بالكامل*` : `⏳ المتبقي: *${rem.toFixed(2)} ${sym}*`);
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // ==================== TAB 3: FINANCIALS & CASH DRAWER ====================
     function setFinancePeriod(period) {
       state.financePeriod = period;
       ['today', 'month', 'all'].forEach(p => {
-        const btn = document.getElementById('fin-per-' + p);
-        btn.className = p === period
-          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition'
-          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('fin-per-' + p).className = p === period ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
       });
       renderFinance();
     }
 
     function filterByPeriod(isoDateStr) {
       if (state.financePeriod === 'all') return true;
-      const dt = new Date(isoDateStr);
-      const now = new Date();
-      if (state.financePeriod === 'today') {
-        return dt.getFullYear() === now.getFullYear() &&
-               dt.getMonth() === now.getMonth() &&
-               dt.getDate() === now.getDate();
-      }
-      if (state.financePeriod === 'month') {
-        return dt.getFullYear() === now.getFullYear() &&
-               dt.getMonth() === now.getMonth();
-      }
+      const dt = new Date(isoDateStr), now = new Date();
+      if (state.financePeriod === 'today') return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate();
+      if (state.financePeriod === 'month') return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth();
       return true;
     }
 
@@ -2059,31 +1525,28 @@
 
       const filteredOrders = state.orders.filter(o => filterByPeriod(o.created_at));
       const filteredExpenses = state.expenses.filter(e => filterByPeriod(e.created_at));
-
       const collected = filteredOrders.reduce((s, o) => s + Number(o.paid_amount || 0), 0);
       const unpaid = filteredOrders.reduce((s, o) => s + Math.max(0, Number(o.total_amount || 0) - Number(o.paid_amount || 0)), 0);
       const expTotal = filteredExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const netCash = collected - expTotal;
 
       document.getElementById('fin-kpi-collected').textContent = collected.toFixed(2) + ' ' + cur();
       document.getElementById('fin-kpi-unpaid').textContent = unpaid.toFixed(2) + ' ' + cur();
       document.getElementById('fin-kpi-expenses').textContent = expTotal.toFixed(2) + ' ' + cur();
-      document.getElementById('fin-kpi-net').textContent = netCash.toFixed(2) + ' ' + cur();
+      document.getElementById('fin-kpi-net').textContent = (collected - expTotal).toFixed(2) + ' ' + cur();
 
-      // Department Breakdown
       const piecesOrds = filteredOrders.filter(o => o.section === 'pieces');
       const carpetOrds = filteredOrders.filter(o => o.section === 'carpet');
-      const carsOrds = filteredOrders.filter(o => o.section === 'cars');
+      const sofaOrds   = filteredOrders.filter(o => o.section === 'sofa');
+      const carsOrds   = filteredOrders.filter(o => o.section === 'cars');
 
       const revPieces = piecesOrds.reduce((s, o) => s + Number(o.total_amount || 0), 0);
       const revCarpet = carpetOrds.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      const revCars = carsOrds.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      const grandSales = revPieces + revCarpet + revCars;
+      const revSofa   = sofaOrds.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const revCars   = carsOrds.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const grandSales = revPieces + revCarpet + revSofa + revCars;
+      const pct = (v) => grandSales > 0 ? Math.round((v / grandSales) * 100) : 0;
 
       document.getElementById('fin-total-sales-badge').textContent = `إجمالي الفواتير: ${grandSales.toFixed(2)} ${cur()}`;
-
-      const pct = (val) => grandSales > 0 ? Math.round((val / grandSales) * 100) : 0;
-
       document.getElementById('fin-cnt-pieces').textContent = piecesOrds.length;
       document.getElementById('fin-rev-pieces').textContent = `${revPieces.toFixed(2)} ${cur()} (${pct(revPieces)}%)`;
       document.getElementById('fin-bar-pieces').style.width = `${pct(revPieces)}%`;
@@ -2092,25 +1555,18 @@
       document.getElementById('fin-rev-carpet').textContent = `${revCarpet.toFixed(2)} ${cur()} (${pct(revCarpet)}%)`;
       document.getElementById('fin-bar-carpet').style.width = `${pct(revCarpet)}%`;
 
+      document.getElementById('fin-cnt-sofa').textContent = sofaOrds.length;
+      document.getElementById('fin-rev-sofa').textContent = `${revSofa.toFixed(2)} ${cur()} (${pct(revSofa)}%)`;
+      document.getElementById('fin-bar-sofa').style.width = `${pct(revSofa)}%`;
+
       document.getElementById('fin-cnt-cars').textContent = carsOrds.length;
       document.getElementById('fin-rev-cars').textContent = `${revCars.toFixed(2)} ${cur()} (${pct(revCars)}%)`;
       document.getElementById('fin-bar-cars').style.width = `${pct(revCars)}%`;
 
-      // Expenses List
       const expContainer = document.getElementById('expenses-list-container');
-      if (filteredExpenses.length === 0) {
-        expContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">لا توجد مصاريف مسجلة في هذه الفترة</p>';
-      } else {
-        expContainer.innerHTML = filteredExpenses.map(e => `
-          <div class="flex items-center justify-between bg-rose-50/60 border border-rose-100 px-3.5 py-2.5 rounded-xl text-xs">
-            <div>
-              <span class="font-extrabold text-slate-900 block">${e.title}</span>
-              <span class="text-[10px] font-bold text-slate-500">${e.category} • بواسطة ${e.created_by || 'الإدارة'} • ${formatShortTime(e.created_at)}</span>
-            </div>
-            <span class="font-black text-rose-700 text-sm">-${Number(e.amount).toFixed(2)} ${cur()}</span>
-          </div>
-        `).join('');
-      }
+      expContainer.innerHTML = filteredExpenses.length === 0
+        ? '<p class="text-xs text-slate-400 text-center py-6">لا توجد مصاريف مسجلة</p>'
+        : filteredExpenses.map(e => `<div class="flex items-center justify-between bg-rose-50/60 border border-rose-100 px-3.5 py-2.5 rounded-xl text-xs"><div><span class="font-extrabold text-slate-900 block">${e.title}</span><span class="text-[10px] text-slate-500">${e.category} • ${formatShortTime(e.created_at)}</span></div><span class="font-black text-rose-700 text-sm">-${Number(e.amount).toFixed(2)} ${cur()}</span></div>`).join('');
     }
 
     async function handleAddExpense() {
@@ -2118,122 +1574,69 @@
       const title = document.getElementById('exp-title').value.trim();
       const category = document.getElementById('exp-category').value;
       const amount = parseFloat(document.getElementById('exp-amount').value);
-
-      if (!title || isNaN(amount) || amount <= 0) {
-        showToast('يرجى إدخال بيان المصروف ومبلغ صحيح', 'error');
-        return;
-      }
-
-      const { error } = await supabaseClient.from('expenses').insert([{
-        shop_id: state.shop.id,
-        title,
-        category,
-        amount,
-        created_by: state.staff.name
-      }]);
-
-      if (error) {
-        showToast('تعذر حفظ المصروف', 'error');
-        return;
-      }
-
-      document.getElementById('exp-title').value = '';
-      document.getElementById('exp-amount').value = '';
-      await fetchAllShopData();
-      renderFinance();
-      showToast(`تم تسجيل مصروف بقيمة ${amount.toFixed(2)} ${cur()} 💸`, 'success');
+      if (!title || isNaN(amount) || amount <= 0) return showToast('أدخل البيان والمبلغ', 'error');
+      await supabaseClient.from('expenses').insert([{ shop_id: state.shop.id, title, category, amount, created_by: state.staff.name }]);
+      document.getElementById('exp-title').value = ''; document.getElementById('exp-amount').value = '';
+      await fetchAllShopData(); renderFinance();
     }
 
-    // ==================== TAB 4: SETTINGS, PRICING & STAFF ====================
     function renderSettings() {
       if (!state.shop || !state.staff) return;
-
       document.getElementById('set-card-shop-name').textContent = state.shop.name;
       document.getElementById('set-card-shop-code').textContent = state.shop.shop_code;
 
       const canEditPrices = Boolean(state.staff.can_edit_prices);
       const isOwner = state.staff.role === 'owner';
-
       document.getElementById('pricing-lock-badge').classList.toggle('hidden', canEditPrices);
       document.getElementById('save-pricing-btn').classList.toggle('hidden', !canEditPrices);
       document.getElementById('add-new-piece-box').classList.toggle('hidden', !canEditPrices);
       document.getElementById('add-staff-form-box').classList.toggle('hidden', !isOwner);
 
       const cfg = getPricingConfig();
-
-      // Currency selector
       const curSelect = document.getElementById('set-currency-select');
       const curCustom = document.getElementById('set-currency-custom');
       const isPreset = CURRENCY_PRESETS.includes(cfg.currency);
       curSelect.value = isPreset ? cfg.currency : '__custom';
       curCustom.value = isPreset ? '' : cfg.currency;
       curCustom.classList.toggle('hidden', isPreset);
-      curSelect.disabled = !canEditPrices;
-      curCustom.disabled = !canEditPrices;
+      curSelect.disabled = !canEditPrices; curCustom.disabled = !canEditPrices;
       document.getElementById('set-currency-current').textContent = cfg.currency;
       applyCurrencyLabels();
 
       const carpetInp = document.getElementById('set-carpet-sqm-price');
-      carpetInp.value = cfg.carpet_price_per_sqm;
-      carpetInp.disabled = !canEditPrices;
+      carpetInp.value = cfg.carpet_price_per_sqm; carpetInp.disabled = !canEditPrices;
 
       ['small', 'suv', 'bus'].forEach(sz => {
         ['wash', 'vip', 'dryclean'].forEach(srv => {
           const inp = document.getElementById(`p-car-${sz}-${srv}`);
-          if (inp) {
-            inp.value = (cfg.cars[sz] || {})[srv] || 0;
-            inp.disabled = !canEditPrices;
-          }
+          if (inp) { inp.value = (cfg.cars[sz] || {})[srv] || 0; inp.disabled = !canEditPrices; }
         });
       });
 
-      const piecesList = document.getElementById('settings-pieces-list');
-      const piecesArr = cfg.pieces || [];
-      piecesList.innerHTML = piecesArr.length === 0
-        ? '<p class="text-[11px] text-slate-400 font-semibold text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">لا توجد أصناف في اللائحة — أضف صنفاً جديداً بالأسفل</p>'
-        : piecesArr.map((p, idx) => `
+      document.getElementById('settings-pieces-list').innerHTML = cfg.pieces.map((p, idx) => `
         <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
-          <span class="font-extrabold text-slate-800 min-w-0 truncate">${escapeHtml(p.name)}</span>
+          <span class="font-extrabold text-slate-800 truncate">${escapeHtml(p.name)}</span>
           <div class="flex items-center gap-2 shrink-0">
-            <input type="number" data-piece-idx="${idx}" value="${Number(p.price)}" step="0.25" min="0" ${!canEditPrices ? 'disabled' : ''}
-              class="set-piece-price-inp w-20 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-black disabled:bg-slate-100" />
+            <input type="number" data-piece-idx="${idx}" value="${Number(p.price)}" step="0.25" min="0" ${!canEditPrices ? 'disabled' : ''} class="set-piece-price-inp w-20 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-black disabled:bg-slate-100" />
             <span class="text-slate-500 font-bold">${cur()}</span>
-            ${canEditPrices ? `
-            <button type="button" onclick="deletePieceFromConfig(${idx})" title="حذف الصنف" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>` : ''}
+            ${canEditPrices ? `<button type="button" onclick="deletePieceFromConfig(${idx})" class="text-rose-600 font-black">✕</button>` : ''}
           </div>
         </div>
       `).join('');
-      if (window.lucide) lucide.createIcons();
 
-      // Render Staff List
-      const staffContainer = document.getElementById('staff-list-container');
-      staffContainer.innerHTML = state.allStaff.map(stf => {
-        const perms = [
-          stf.can_view_finance ? '💰 مالية' : null,
-          stf.can_edit_prices ? '💲 أسعار' : null,
-          stf.can_delete_orders ? '🗑️ حذف' : null
-        ].filter(Boolean).join(' • ') || 'استلام وتجهيز الطلبات فقط';
-
-        const toggleBtn = (isOwner && stf.role !== 'owner')
-          ? `<button onclick="toggleStaffActive('${stf.id}', ${!stf.is_active})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${stf.is_active ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
-               ${stf.is_active ? 'إيقاف' : 'تفعيل'}
-             </button>`
-          : '';
-
-        return `
-          <div class="bg-slate-50 rounded-xl p-3 border ${stf.is_active ? 'border-slate-200' : 'border-rose-200 opacity-60'} flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="font-extrabold text-xs text-slate-900">${escapeHtml(stf.name)}</span>
-                <span class="text-[10px] font-black bg-slate-900 text-white px-2 py-0.5 rounded-md">PIN: ${escapeHtml(stf.pin_code)}</span>
-              </div>
-              <span class="text-[10px] font-bold text-slate-500 block mt-0.5">${perms}</span>
-            </div>
-            ${toggleBtn}
+      document.getElementById('settings-sofa-list').innerHTML = cfg.sofa.map((p, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-amber-50/60 px-3 py-2 rounded-xl border border-amber-200 text-xs">
+          <span class="font-extrabold text-amber-950 truncate">${escapeHtml(p.name)}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <input type="number" data-sofa-idx="${idx}" value="${Number(p.price)}" step="0.5" min="0" ${!canEditPrices ? 'disabled' : ''} class="set-sofa-price-inp w-20 bg-white border border-amber-300 rounded-lg px-2 py-1 text-center font-black disabled:bg-slate-100" />
+            <span class="text-amber-800 font-bold">${cur()}</span>
           </div>
-        `;
+        </div>
+      `).join('');
+
+      document.getElementById('staff-list-container').innerHTML = state.allStaff.map(stf => {
+        const toggleBtn = (isOwner && stf.role !== 'owner') ? `<button onclick="toggleStaffActive('${stf.id}', ${!stf.is_active})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${stf.is_active ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">${stf.is_active ? 'إيقاف' : 'تفعيل'}</button>` : '';
+        return `<div class="bg-slate-50 rounded-xl p-3 border flex items-center justify-between gap-2"><div><span class="font-extrabold text-xs text-slate-900">${escapeHtml(stf.name)}</span> <span class="text-[10px] font-black bg-slate-900 text-white px-2 py-0.5 rounded-md">PIN: ${escapeHtml(stf.pin_code)}</span></div>${toggleBtn}</div>`;
       }).join('');
     }
 
@@ -2244,106 +1647,62 @@
       custom.classList.toggle('hidden', !isCustom);
       if (isCustom) custom.focus();
     }
-
     function readCurrencyFromForm() {
       const sel = document.getElementById('set-currency-select').value;
-      if (sel === '__custom') {
-        return sanitizeCurrency(document.getElementById('set-currency-custom').value);
-      }
-      return sanitizeCurrency(sel);
+      return sel === '__custom' ? sanitizeCurrency(document.getElementById('set-currency-custom').value) : sanitizeCurrency(sel);
     }
-
-    // Reads every value currently shown in the pricing editor (including unsaved edits)
     function collectPricingFromForm() {
       const cfg = getPricingConfig();
-
       const currency = readCurrencyFromForm();
       if (currency) cfg.currency = currency;
-
       const carpetVal = parseFloat(document.getElementById('set-carpet-sqm-price').value);
       cfg.carpet_price_per_sqm = (!isNaN(carpetVal) && carpetVal > 0) ? carpetVal : (cfg.carpet_price_per_sqm || 1.25);
-
       ['small', 'suv', 'bus'].forEach(sz => {
         ['wash', 'vip', 'dryclean'].forEach(srv => {
           const val = parseFloat(document.getElementById(`p-car-${sz}-${srv}`).value);
           if (!isNaN(val) && val >= 0) cfg.cars[sz][srv] = val;
         });
       });
-
       document.querySelectorAll('.set-piece-price-inp').forEach(inp => {
-        const idx = Number(inp.dataset.pieceIdx);
-        const val = parseFloat(inp.value);
-        if (cfg.pieces[idx] && !isNaN(val) && val >= 0) {
-          cfg.pieces[idx].price = val;
-        }
+        const idx = Number(inp.dataset.pieceIdx), val = parseFloat(inp.value);
+        if (cfg.pieces[idx] && !isNaN(val) && val >= 0) cfg.pieces[idx].price = val;
       });
-
+      document.querySelectorAll('.set-sofa-price-inp').forEach(inp => {
+        const idx = Number(inp.dataset.sofaIdx), val = parseFloat(inp.value);
+        if (cfg.sofa[idx] && !isNaN(val) && val >= 0) cfg.sofa[idx].price = val;
+      });
       return cfg;
     }
-
     async function persistPricingConfig(cfg, successMsg) {
-      const { error } = await supabaseClient
-        .from('shops')
-        .update({ pricing_config: cfg })
-        .eq('id', state.shop.id);
-
-      if (error) {
-        showToast('تعذر الحفظ: ' + error.message, 'error');
-        return false;
-      }
-
+      const { error } = await supabaseClient.from('shops').update({ pricing_config: cfg }).eq('id', state.shop.id);
+      if (error) return showToast('تعذر الحفظ: ' + error.message, 'error'), false;
       state.shop.pricing_config = cfg;
-      initPosUI();
-      renderSettings();
-      renderOrders();
-      renderFinance();
+      initPosUI(); renderSettings(); renderOrders(); renderFinance();
       showToast(successMsg, 'success');
       return true;
     }
-
     async function addNewPieceToConfig() {
       if (!state.staff.can_edit_prices) return;
       const name = document.getElementById('new-piece-name').value.trim();
       const price = parseFloat(document.getElementById('new-piece-price').value);
-      if (!name || isNaN(price) || price <= 0) {
-        showToast('أدخل اسم الصنف وسعره أولاً', 'error');
-        return;
-      }
-
+      if (!name || isNaN(price) || price <= 0) return showToast('أدخل الاسم والسعر', 'error');
       const cfg = collectPricingFromForm();
-      if (cfg.pieces.some(p => (p.name || '').trim() === name)) {
-        showToast('هذا الصنف موجود مسبقاً في اللائحة', 'error');
-        return;
-      }
       cfg.pieces.push({ id: 'piece_' + Date.now(), name: name.slice(0, 60), price });
-
-      const ok = await persistPricingConfig(cfg, `تمت إضافة "${name}" إلى لائحة الأسعار وحفظه سحابياً ✅`);
-      if (ok) {
-        document.getElementById('new-piece-name').value = '';
-        document.getElementById('new-piece-price').value = '';
-      }
+      const ok = await persistPricingConfig(cfg, `تمت إضافة "${name}" ✅`);
+      if (ok) { document.getElementById('new-piece-name').value = ''; document.getElementById('new-piece-price').value = ''; }
     }
-
     async function deletePieceFromConfig(idx) {
       if (!state.staff.can_edit_prices) return;
       const cfg = collectPricingFromForm();
       const piece = cfg.pieces[idx];
-      if (!piece) return;
-      if (!confirm(`هل تريد حذف "${piece.name}" من لائحة الأسعار؟`)) return;
-
+      if (!piece || !confirm(`حذف "${piece.name}"؟`)) return;
       cfg.pieces.splice(idx, 1);
       delete state.pieceCart[piece.id];
-      await persistPricingConfig(cfg, `تم حذف "${piece.name}" من لائحة الأسعار 🗑️`);
+      await persistPricingConfig(cfg, `تم حذف "${piece.name}" 🗑️`);
     }
-
     async function savePricingConfigToSupabase() {
       if (!state.staff.can_edit_prices) return;
-      if (document.getElementById('set-currency-select').value === '__custom' && !readCurrencyFromForm()) {
-        showToast('أدخل رمز العملة المخصص أولاً', 'error');
-        return;
-      }
-      const cfg = collectPricingFromForm();
-      await persistPricingConfig(cfg, 'تم حفظ وتحديث الأسعار والعملة على كافة أجهزة المحل ✅');
+      await persistPricingConfig(collectPricingFromForm(), 'تم حفظ وتحديث الأسعار والعملة ✅');
     }
 
     async function handleAddStaffMember() {
@@ -2352,86 +1711,39 @@
       const pin = document.getElementById('stf-pin').value.trim();
       const phone = document.getElementById('stf-phone').value.trim();
       const role = document.getElementById('stf-role').value;
-      const canFinance = document.getElementById('stf-perm-finance').checked;
-      const canPrices = document.getElementById('stf-perm-prices').checked;
-      const canDelete = document.getElementById('stf-perm-delete').checked;
-
-      if (!name || !pin) {
-        showToast('يرجى إدخال اسم الموظف ورمز PIN السري الخاص به', 'error');
-        return;
-      }
-      if (!PIN_REGEX.test(pin)) {
-        showToast('رمز PIN السري يجب أن يتكون من أرقام فقط (من 3 إلى 10 أرقام)', 'error');
-        return;
-      }
-      if (state.allStaff.some(stf => String(stf.pin_code) === pin)) {
-        showToast('هذا الرمز مستخدم لموظف آخر في المحل، اختر رمزاً مختلفاً', 'error');
-        return;
-      }
-
-      const { error } = await supabaseClient.from('shop_staff').insert([{
-        shop_id: state.shop.id,
-        name,
-        phone,
-        pin_code: pin,
-        role,
-        can_view_finance: canFinance,
-        can_edit_prices: canPrices,
-        can_delete_orders: canDelete,
+      if (!name || !PIN_REGEX.test(pin)) return showToast('أدخل الاسم ورمز PIN صحيح', 'error');
+      await supabaseClient.from('shop_staff').insert([{
+        shop_id: state.shop.id, name, phone, pin_code: pin, role,
+        can_view_finance: document.getElementById('stf-perm-finance').checked,
+        can_edit_prices: document.getElementById('stf-perm-prices').checked,
+        can_delete_orders: document.getElementById('stf-perm-delete').checked,
         is_active: true
       }]);
-
-      if (error) {
-        showToast('تعذر إضافة الموظف: ' + error.message, 'error');
-        return;
-      }
-
-      document.getElementById('stf-name').value = '';
-      document.getElementById('stf-pin').value = '';
-      document.getElementById('stf-phone').value = '';
-      await fetchAllShopData();
-      renderSettings();
-      showToast(`تمت إضافة "${name}" بنجاح 👥`, 'success');
+      document.getElementById('stf-name').value = ''; document.getElementById('stf-pin').value = ''; document.getElementById('stf-phone').value = '';
+      await fetchAllShopData(); renderSettings();
     }
 
     async function toggleStaffActive(staffId, nextActive) {
       if (state.staff.role !== 'owner') return;
       await supabaseClient.from('shop_staff').update({ is_active: nextActive }).eq('id', staffId);
-      await fetchAllShopData();
-      renderSettings();
-      showToast(nextActive ? 'تم تفعيل حساب الموظف' : 'تم إيقاف حساب الموظف', 'success');
+      await fetchAllShopData(); renderSettings();
     }
 
     function copyShopInviteText() {
-      const text = `تطبيق إدارة ${state.shop.name} (مَحَلّي برو):\n` +
-                   `رابط الدخول: ${window.location.href}\n` +
-                   `كود المحل: ${state.shop.shop_code}\n` +
-                   `أدخل الرمز الشخصي (PIN) الخاص بك للبدء.`;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('تم نسخ رسالة الدخول للموظفين 📋', 'success');
+      const text = `تطبيق إدارة ${state.shop.name} (مَحَلّي برو):
+الرابط: ${window.location.href}
+كود المحل: ${state.shop.shop_code}`;
+      navigator.clipboard?.writeText(text);
+      showToast('تم نسخ بيانات الدخول 📋', 'success');
     }
 
-    // ==================== TOAST HELPER ====================
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
-      const cls = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : 'bg-slate-900 text-white border border-emerald-500/40';
-      el.className = `${cls} text-xs font-extrabold px-4 py-3 rounded-2xl shadow-xl text-center animate-fade-up`;
+      el.className = `${type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white border border-emerald-500/40'} text-xs font-extrabold px-4 py-3 rounded-2xl shadow-xl text-center animate-fade-up`;
       el.textContent = msg;
       container.appendChild(el);
-
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
+      setTimeout(() => el.remove(), 2800);
     }
   </script>
 </body>
