@@ -1067,6 +1067,7 @@
 
     function selectPosSection(sec) {
       state.posSection = sec;
+      if (sec === 'cars') state.carAdded = true;
       const map = {
         pieces: { btn: 'sec-btn-pieces', panel: 'pos-sec-pieces', active: 'bg-emerald-600 text-white', badge: '👔 قسم القطع والدراي كلين' },
         carpet: { btn: 'sec-btn-carpet', panel: 'pos-sec-carpet', active: 'bg-teal-600 text-white', badge: '🧶 قسم غسيل السجاد' },
@@ -1230,40 +1231,37 @@
 
     function calculatePosOrderPayload() {
       const cfg = getPricingConfig();
-      let subtotal = 0, itemsList = [], summaryHtml = '';
+      let subtotal = 0, itemsList = [];
+      const row = (label, v, extra = '') => `<div class="flex justify-between text-xs font-bold text-slate-800"><span>${label}${extra}</span><span class="font-black text-emerald-700">${v.toFixed(2)} ${cur()}</span></div>`;
+      let summaryHtml = '';
 
-      if (state.posSection === 'pieces') {
-        Object.keys(state.pieceCart).forEach(pid => {
-          const qty = state.pieceCart[pid];
-          const pObj = cfg.pieces.find(x => x.id === pid);
-          if (pObj && qty > 0) {
-            subtotal += Number(pObj.price) * qty;
-            itemsList.push({ id: pObj.id, name: pObj.name, price: Number(pObj.price), qty });
-          }
+      [[state.pieceCart, cfg.pieces, '👔'], [state.sofaCart, cfg.sofa, '🛋️']].forEach(([cart, list, icon]) => {
+        Object.keys(cart).forEach(id => {
+          const o = list.find(x => x.id === id), qty = cart[id];
+          if (!o || qty <= 0) return;
+          const price = Number(o.price);
+          subtotal += price * qty;
+          itemsList.push({ id: o.id, name: o.name, price, qty });
+          summaryHtml += row(`${icon} ${qty} × ${escapeHtml(o.name)}`, price * qty);
         });
-        summaryHtml = itemsList.length === 0 ? '<p class="text-xs text-slate-400 text-center py-4">اختر قطعة واحدة على الأقل</p>'
-          : itemsList.map(i => `<div class="flex justify-between text-xs font-bold text-slate-800"><span>${i.qty} × ${escapeHtml(i.name)}</span><span class="font-black text-emerald-700">${(i.price*i.qty).toFixed(2)} ${cur()}</span></div>`).join('');
-      } else if (state.posSection === 'sofa') {
-        Object.keys(state.sofaCart).forEach(sid => {
-          const qty = state.sofaCart[sid];
-          const sObj = cfg.sofa.find(x => x.id === sid);
-          if (sObj && qty > 0) {
-            subtotal += Number(sObj.price) * qty;
-            itemsList.push({ id: sObj.id, name: sObj.name, price: Number(sObj.price), qty });
-          }
+      });
+      if (state.carpetItems.length) {
+        const { rate } = getCarpetTotals();
+        state.carpetItems.forEach((c, idx) => {
+          const name = 'غسيل ' + carpetItemLabel(c, idx), price = +(Number(c.sqm) * rate).toFixed(2);
+          subtotal += price;
+          itemsList.push({ name, sqm: c.sqm, rate, price, qty: 1 });
+          summaryHtml += row(`🧶 ${escapeHtml(name)}`, price);
         });
-        summaryHtml = itemsList.length === 0 ? '<p class="text-xs text-slate-400 text-center py-4">اختر قطعة كنب واحدة على الأقل</p>'
-          : itemsList.map(i => `<div class="flex justify-between text-xs font-bold text-slate-800"><span>🛋️ ${i.qty} × ${escapeHtml(i.name)}</span><span class="font-black text-amber-700">${(i.price*i.qty).toFixed(2)} ${cur()}</span></div>`).join('');
-      } else if (state.posSection === 'carpet') {
-        const { rate, totalSqm, totalAmount } = getCarpetTotals();
-        subtotal = totalAmount;
-        itemsList = state.carpetItems.map((c, idx) => ({ name: 'غسيل ' + carpetItemLabel(c, idx), sqm: c.sqm, rate, price: +(Number(c.sqm)*rate).toFixed(2), qty: 1 }));
-        summaryHtml = itemsList.length > 0 ? itemsList.map(i => `<div class="flex justify-between text-xs font-bold"><span>🧶 ${i.name}</span><span class="font-black text-emerald-700">${i.price.toFixed(2)} ${cur()}</span></div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">أضف سجادة واحدة على الأقل</p>';
-      } else {
-        subtotal = Number((cfg.cars[state.carSize] || {})[state.carService] || 0);
-        itemsList = [{ name: `${CAR_SERVICE_LABELS[state.carService]} - ${CAR_SIZE_LABELS[state.carSize]}`, price: subtotal, qty: 1 }];
-        summaryHtml = `<div class="flex justify-between text-xs font-extrabold"><span>🚗 ${itemsList[0].name}</span><span class="text-emerald-700">${subtotal.toFixed(2)} ${cur()}</span></div>`;
       }
+      if (state.carAdded) {
+        const price = Number((cfg.cars[state.carSize] || {})[state.carService] || 0);
+        const name = `${CAR_SERVICE_LABELS[state.carService]} - ${CAR_SIZE_LABELS[state.carSize]}`;
+        subtotal += price;
+        itemsList.push({ name, price, qty: 1 });
+        summaryHtml += row(`🚗 ${name}`, price, ' <button type="button" onclick="state.carAdded=false;updatePosTotals()" class="text-rose-600">✕</button>');
+      }
+      if (!summaryHtml) summaryHtml = '<p class="text-xs text-slate-400 text-center py-4">اختر خدمة أو قطعة</p>';
 
       const discountType = document.getElementById('pos-discount-type').value;
       const discountValue = Math.max(0, parseFloat(document.getElementById('pos-discount-value').value) || 0);
@@ -1289,7 +1287,7 @@
       document.getElementById('pos-notes').value = '';
       document.getElementById('pos-partial-amount').value = '';
       document.getElementById('pos-discount-value').value = '0';
-      state.pieceCart = {}; state.sofaCart = {}; state.sofaConditions = []; state.carConditions = []; state.carpetItems = [];
+      state.pieceCart = {}; state.sofaCart = {}; state.sofaConditions = []; state.carConditions = []; state.carpetItems = []; state.carAdded = false;
       selectPaymentMethod('cash');
       selectPosPayment('unpaid');
       initPosUI();
@@ -1302,7 +1300,6 @@
       if (!custName || !custPhone) return showToast('يرجى إدخال اسم الزبون ورقم الموبايل', 'error');
 
       const { subtotal, discountType, discountValue, discountAmount, total, itemsList } = calculatePosOrderPayload();
-      if (state.posSection === 'carpet' && state.carpetItems.length === 0) return showToast('أضف سجادة واحدة على الأقل', 'error');
       if (itemsList.length === 0 || total <= 0) return showToast('اختر خدمة أو قطعة أولاً', 'error');
 
       let paidAmount = 0;
@@ -1318,10 +1315,10 @@
           customer_name: custName,
           customer_phone: custPhone,
           items: itemsList,
-          carpet_sqm: state.posSection === 'carpet' ? getCarpetTotals().totalSqm : 0,
-          car_size: state.posSection === 'cars' ? state.carSize : null,
-          car_service: state.posSection === 'cars' ? state.carService : null,
-          car_conditions: state.posSection === 'cars' ? state.carConditions : (state.posSection === 'sofa' ? state.sofaConditions : []),
+          carpet_sqm: state.carpetItems.length ? getCarpetTotals().totalSqm : 0,
+          car_size: state.carAdded ? state.carSize : null,
+          car_service: state.carAdded ? state.carService : null,
+          car_conditions: [...(state.carAdded ? state.carConditions : []), ...(Object.keys(state.sofaCart).length ? state.sofaConditions : [])],
           subtotal_amount: subtotal,
           discount_type: discountType,
           discount_value: discountValue,
